@@ -8,6 +8,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 
 ## [Unreleased]
 
+### Ajouté
+
+- Version française (`.fr.md`) de chaque document : README, architecture, les six pages de référence des commandes, exemples, guide de contribution et ce journal, avec des boutons de langue sous chaque titre et un tableau « en un coup d'œil » dans les README. L'aide dans le terminal reste en anglais.
+
 ## [1.0.0] - 2026-11-09
 
 Première version stable : les six commandes sont complètes, documentées dans le terminal et dans le dépôt, et leurs noms, paramètres et propriétés de sortie sont désormais stables. Une future modification qui les briserait sera une nouvelle version majeure.
