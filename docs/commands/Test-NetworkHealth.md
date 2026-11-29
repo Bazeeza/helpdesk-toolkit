@@ -1,5 +1,8 @@
 # Test-NetworkHealth
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Test-NetworkHealth.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Test-NetworkHealth.md)
+
 Tests the network of the local computer layer by layer and tells where it stops: link, IP address, gateway, Internet, DNS or service port. One object with the status of each step and a diagnosis to copy in the ticket. Read-only, no administrator rights needed.
 
 It automates the bottom-up method of the [Network Troubleshooting runbook](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md): a layer can only work if the layers below it work, so the first layer that fails is where the fault is.
