@@ -1,5 +1,8 @@
 # Module architecture
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](architecture.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](architecture.md)
+
 This page explains how `HelpdeskToolkit` is organized, how PowerShell loads it, and why each design choice was made.
 
 ## Folder layout
