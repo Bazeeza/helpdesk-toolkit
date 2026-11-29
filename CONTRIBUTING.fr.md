@@ -23,8 +23,8 @@ Exécutez-le au moins une fois dans **Windows PowerShell 5.1** (`powershell.exe`
 1. Créez `HelpdeskToolkit/Public/<Verb>-<Noun>.ps1` contenant une seule fonction du même nom.
 2. Ajoutez le nom à `FunctionsToExport` dans `HelpdeskToolkit/HelpdeskToolkit.psd1`.
 3. Créez `Tests/Public/<Verb>-<Noun>.Tests.ps1`. Simulez (mock) chaque appel CIM, registre et réseau : les tests doivent réussir sur n'importe quel poste, sans droits d'administrateur et sans lire de vraies données.
-4. Créez `docs/commands/<Verb>-<Noun>.md` et ajoutez la commande à la liste `COMMANDS` de [about_HelpdeskToolkit](HelpdeskToolkit/en-US/about_HelpdeskToolkit.help.txt).
-5. Ajoutez une ligne à la section `Unreleased` de [CHANGELOG.md](CHANGELOG.md).
+4. Créez `docs/commands/<Verb>-<Noun>.md` et sa version française `docs/commands/<Verb>-<Noun>.fr.md` (mêmes sections, mêmes commandes, boutons de langue sous le titre), et ajoutez la commande à la liste `COMMANDS` de [about_HelpdeskToolkit](HelpdeskToolkit/en-US/about_HelpdeskToolkit.help.txt).
+5. Ajoutez une ligne à la section `Unreleased` de [CHANGELOG.md](CHANGELOG.md) et de sa version française [CHANGELOG.fr.md](CHANGELOG.fr.md).
 
 `Tests/Module.Tests.ps1` vérifie ensuite automatiquement la nouvelle commande : verbe approuvé, fonction avancée, encodage du fichier et page d'aide complète.
 

@@ -23,8 +23,8 @@ Run it in **Windows PowerShell 5.1** (`powershell.exe`) at least once: it is the
 1. Create `HelpdeskToolkit/Public/<Verb>-<Noun>.ps1` containing one function with the same name.
 2. Add the name to `FunctionsToExport` in `HelpdeskToolkit/HelpdeskToolkit.psd1`.
 3. Create `Tests/Public/<Verb>-<Noun>.Tests.ps1`. Mock every CIM, registry and network call: tests must pass on any computer, without administrator rights and without reading real data.
-4. Create `docs/commands/<Verb>-<Noun>.md` and add the command to the `COMMANDS` list of [about_HelpdeskToolkit](HelpdeskToolkit/en-US/about_HelpdeskToolkit.help.txt).
-5. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md).
+4. Create `docs/commands/<Verb>-<Noun>.md` and its French version `docs/commands/<Verb>-<Noun>.fr.md` (same sections, same commands, language buttons under the title), and add the command to the `COMMANDS` list of [about_HelpdeskToolkit](HelpdeskToolkit/en-US/about_HelpdeskToolkit.help.txt).
+5. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) and of its French version [CHANGELOG.fr.md](CHANGELOG.fr.md).
 
 `Tests/Module.Tests.ps1` then checks the new command automatically: approved verb, advanced function, file encoding, and a complete help page.
 
