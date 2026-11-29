@@ -1,5 +1,17 @@
 # Examples
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](README.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](README.md)
+
+| Item | Details |
+|---|---|
+| Goal | Scripts that combine the commands of the module for common tickets |
+| Technologies | Windows PowerShell 5.1 or later, `HelpdeskToolkit` module |
+| Level | Beginner |
+| Contents | 4 scripts: `Get-TicketSummary.ps1`, `Invoke-DiskSpaceTriage.ps1`, `Export-SoftwareInventory.ps1`, `New-SampleReport.ps1` |
+| Status | Module version 1.0.0 (stable) |
+| Start here | [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) |
+
 Scripts that combine the commands of the module for common tickets. Each one loads the module from this repository (`..\HelpdeskToolkit`), has its own help (`Get-Help .\examples\<script>.ps1 -Full`) and is checked by PSScriptAnalyzer and Pester like the module.
 
 | Script | Ticket | Changes the computer? |
