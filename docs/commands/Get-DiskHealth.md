@@ -1,5 +1,8 @@
 # Get-DiskHealth
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Get-DiskHealth.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Get-DiskHealth.md)
+
 Checks the free space of every local fixed volume and the health reported by every physical disk, then gives **one overall status** and **one line per problem**. Read-only.
 
 It answers the two disk questions of a ticket: *is the computer running out of space?* and *is the drive itself failing?*
