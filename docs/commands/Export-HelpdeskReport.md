@@ -1,5 +1,8 @@
 # Export-HelpdeskReport
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Export-HelpdeskReport.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Export-HelpdeskReport.md)
+
 Runs the read-only diagnostics of the module on the local computer and saves them as **one self-contained HTML file** to attach to the ticket: summary cards coloured by status, then the details of each section.
 
 It answers the last question of a first-level ticket: *how do I hand over what I checked, without ten screenshots?*

@@ -1,6 +1,11 @@
 <h1 align="center">Helpdesk Toolkit</h1>
 
 <p align="center">
+  <a href="README.fr.md"><img src="https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge" alt="Français"/></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge" alt="English"/></a>
+</p>
+
+<p align="center">
   <b>A PowerShell module that turns the first minutes of a help desk ticket into repeatable, read-only checks.</b><br>
   System report · Network health · Installed software · Disk health · HTML report for the ticket
 </p>
@@ -15,6 +20,15 @@
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/markdown.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/markdown.yml?branch=main&style=flat-square&label=Markdown" alt="Markdown CI status"/></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-ffb454?style=flat-square" alt="Version 1.0.0"/></a>
 </p>
+
+| Item | Details |
+|---|---|
+| Goal | Turn the first minutes of a help desk ticket into repeatable, read-only checks whose results can be filtered, exported or attached to the ticket |
+| Technologies | Windows PowerShell 5.1 and PowerShell 7, CIM, Windows registry, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
+| Level | Intermediate |
+| Contents | A PowerShell module with six commands and their shell help, one reference page per command, example scripts for common tickets, Pester tests and screenshots built from fictitious data |
+| Status | Stable: version 1.0.0 released on 2026-11-09, later changes in the [changelog](CHANGELOG.md) |
+| Start here | [Quick start](#quick-start), then the [commands table](#commands) |
 
 > **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
 

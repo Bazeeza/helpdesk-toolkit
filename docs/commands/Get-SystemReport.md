@@ -1,5 +1,8 @@
 # Get-SystemReport
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Get-SystemReport.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Get-SystemReport.md)
+
 Collects the system facts asked at the start of a ticket: Windows version, hardware, serial number, memory, disks and uptime. One object per computer, read-only, no administrator rights needed on the local computer.
 
 ## Syntax
