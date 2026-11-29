@@ -1,5 +1,8 @@
 # Get-InstalledSoftware
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Get-InstalledSoftware.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Get-InstalledSoftware.md)
+
 Lists the programs installed on the local computer: name, version, publisher, install date, scope and architecture. The list is the one shown by *Installed apps* in Settings and *Programs and Features* in the Control Panel, read from the uninstall keys of the registry. Read-only, no administrator rights needed, and **never** through the `Win32_Product` class.
 
 It answers the software questions of a ticket: *is the application installed? which version? since when? what was installed just before the problem started?*
