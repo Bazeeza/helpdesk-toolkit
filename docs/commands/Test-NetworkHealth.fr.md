@@ -5,7 +5,7 @@
 
 Teste le réseau de l'ordinateur local couche par couche et indique où il s'arrête : lien, adresse IP, passerelle, Internet, DNS ou port du service. Un objet avec l'état de chaque étape et un diagnostic à copier dans le billet. En lecture seule, sans droits d'administrateur.
 
-Elle automatise la méthode ascendante du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md) : une couche ne peut fonctionner que si les couches en dessous fonctionnent, donc la première couche qui échoue est celle où se trouve la panne.
+Elle automatise la méthode ascendante du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) : une couche ne peut fonctionner que si les couches en dessous fonctionnent, donc la première couche qui échoue est celle où se trouve la panne.
 
 ## Syntaxe
 
@@ -141,7 +141,7 @@ Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de f
 | `Resolve-DnsName -DnsOnly` | Seul le protocole DNS est utilisé, pas LLMNR ni NetBIOS : un nom résolu « par hasard » sur le réseau local ne cache donc pas une panne DNS. |
 | Les échecs de ping deviennent un `Warning` quand le trafic passe | Beaucoup de passerelles et de pare-feu bloquent l'ICMP volontairement. Le test TCP prouve le chemin. |
 | Ordinateur local seulement | La question est « **cet** ordinateur peut-il joindre le réseau ? ». Depuis un autre ordinateur, le test mesurerait le réseau du technicien. Sur un ordinateur distant, exécutez-la par `Invoke-Command` après avoir copié le module. |
-| Aucune réparation | La commande ne renouvelle pas le bail, ne vide pas le cache DNS et ne réinitialise pas la pile : ces actions viennent après le diagnostic (voir le runbook, section *Quick repair*). |
+| Aucune réparation | La commande ne renouvelle pas le bail, ne vide pas le cache DNS et ne réinitialise pas la pile : ces actions viennent après le diagnostic (voir le runbook, section *Réparation rapide*). |
 
 > [!NOTE]
 > Le résultat contient de vraies adresses de l'ordinateur (IP, passerelle, DNS, MAC). Retirez-les avant de coller la sortie dans un endroit public, comme dans les exemples de cette page, qui n'utilisent que les plages de documentation `192.0.2.0/24` (RFC 5737) et `00-00-5E-00-53-xx` (RFC 7042).

@@ -90,7 +90,7 @@ Le module est construit une commande à la fois, chacune avec ses tests et sa do
 | [`Clear-TempFiles`](commands/Clear-TempFiles.fr.md) | Supprime les anciens fichiers temporaires avec `-WhatIf` et `-Confirm`, emplacements fixes seulement, liens jamais suivis | Disponible (0.5.0) |
 | [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.fr.md) | Un fichier HTML autonome qui regroupe les quatre diagnostics, pour le billet | Disponible (0.6.0) |
 
-`Test-NetworkHealth` suit la méthode couche par couche du [runbook Network Troubleshooting](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md) du dépôt Technical Runbooks.
+`Test-NetworkHealth` suit la méthode couche par couche du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) du dépôt Technical Runbooks.
 
 ### Pourquoi le registre et non `Win32_Product`
 
