@@ -1,5 +1,8 @@
 # Clear-TempFiles
 
+[![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Clear-TempFiles.fr.md)
+[![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Clear-TempFiles.md)
+
 Removes old files from the temporary folders to free disk space. It is the **only command of the module that changes the computer**, so it previews with `-WhatIf`, asks before each folder, and refuses any folder that is not a temporary folder.
 
 It answers the follow-up question of a full disk: *how much space can be freed safely, right now?*
