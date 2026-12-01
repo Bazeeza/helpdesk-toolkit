@@ -21,6 +21,7 @@ Export-HelpdeskReport [[-Path] <String>] [-Section <String[]>] [-TicketNumber <S
 | `-Force` | `Switch` | désactivé | Remplace le fichier s'il existe déjà. |
 | `-PassThru` | `Switch` | désactivé | Renvoie le fichier écrit (`System.IO.FileInfo`). |
 | `-WhatIf` | `Switch` | désactivé | Montre le fichier qui serait écrit. Ne collecte rien, n'écrit rien. |
+| `-Confirm` | `Switch` | désactivé | Demande une confirmation avant de collecter et d'écrire le rapport. Répondre non ne collecte rien et n'écrit rien. |
 
 L'aide complète est aussi disponible dans PowerShell : `Get-Help Export-HelpdeskReport -Full`.
 

@@ -21,6 +21,7 @@ Export-HelpdeskReport [[-Path] <String>] [-Section <String[]>] [-TicketNumber <S
 | `-Force` | `Switch` | off | Replaces the file if it already exists. |
 | `-PassThru` | `Switch` | off | Returns the file written (`System.IO.FileInfo`). |
 | `-WhatIf` | `Switch` | off | Shows the file that would be written. Collects nothing, writes nothing. |
+| `-Confirm` | `Switch` | off | Asks before collecting and writing the report. Answering no collects nothing and writes nothing. |
 
 The complete help is also available in PowerShell: `Get-Help Export-HelpdeskReport -Full`.
 
