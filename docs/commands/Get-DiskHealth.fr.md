@@ -7,6 +7,14 @@ Vérifie l'espace libre de chaque volume fixe local et l'état de santé signal�
 
 Elle répond aux deux questions de disque d'un billet : *l'ordinateur manque-t-il d'espace ?* et *le disque lui-même est-il en train de lâcher ?*
 
+> [!NOTE]
+> **Points clés**
+>
+> - En lecture seule. Les droits d'administrateur ne sont pas requis, mais seule une session élevée obtient habituellement les compteurs de température, d'usure et d'erreurs (`ReliabilityAvailable`).
+> - Un volume est `Warning` sous `-WarningPercent` (par défaut `15`) et `Critical` sous `-CriticalPercent` (par défaut `5`) d'espace libre.
+> - Retourne un objet `HelpdeskToolkit.DiskHealth` pour l'ordinateur, avec un `Status` global et une ligne par problème dans `Issues`.
+> - L'état global est au moins `Unknown` quand aucun disque physique ne peut être lu.
+
 ## Syntaxe
 
 ```powershell

@@ -7,6 +7,14 @@ Checks the free space of every local fixed volume and the health reported by eve
 
 It answers the two disk questions of a ticket: *is the computer running out of space?* and *is the drive itself failing?*
 
+> [!NOTE]
+> **Key points**
+>
+> - Read-only. Administrator rights are not required, but only an elevated session usually gets temperature, wear and error counters (`ReliabilityAvailable`).
+> - A volume is `Warning` under `-WarningPercent` (default `15`) and `Critical` under `-CriticalPercent` (default `5`) of free space.
+> - Returns one `HelpdeskToolkit.DiskHealth` object for the computer, with an overall `Status` and one line per problem in `Issues`.
+> - The overall status is at least `Unknown` when no physical disk can be read.
+
 ## Syntax
 
 ```powershell
