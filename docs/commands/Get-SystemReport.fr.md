@@ -5,6 +5,14 @@
 
 Recueille les informations système demandées au début d'un billet : version de Windows, matériel, numéro de série, mémoire, disques et temps depuis le dernier démarrage. Un objet par ordinateur, en lecture seule, sans droits d'administrateur sur l'ordinateur local.
 
+> [!NOTE]
+> **Points clés**
+>
+> - En lecture seule, sans droits d'administrateur sur l'ordinateur local.
+> - Un seul paramètre, `-ComputerName` (par défaut : l'ordinateur local), avec entrée du pipeline ; les ordinateurs distants sont interrogés par WinRM.
+> - Retourne un objet `HelpdeskToolkit.SystemReport` par ordinateur, lu avec `Get-CimInstance`.
+> - Un ordinateur injoignable produit une erreur non bloquante et les autres ordinateurs sont quand même signalés.
+
 ## Syntaxe
 
 ```powershell
