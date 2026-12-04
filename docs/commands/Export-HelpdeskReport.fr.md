@@ -7,6 +7,15 @@ Exécute les diagnostics en lecture seule du module sur l'ordinateur local et le
 
 Elle répond à la dernière question d'un billet de premier niveau : *comment transmettre ce que j'ai vérifié, sans dix captures d'écran ?*
 
+> [!NOTE]
+> **Points clés**
+>
+> - Elle ne crée que son fichier HTML : elle prend en charge `-WhatIf` et `-Confirm`, et ne remplace un fichier existant qu'avec `-Force`.
+> - `-Section` choisit parmi `System`, `Network`, `Disk` et `Software` ; `-TicketNumber` ajoute le numéro du billet dans l'en-tête.
+> - Un seul fichier autonome : CSS intégré, aucun script, chaque valeur venant de l'ordinateur encodée en HTML.
+> - Une section en échec est écrite *Not collected* avec la raison ; `-PassThru` retourne le fichier écrit (`System.IO.FileInfo`).
+> - Le rapport contient le numéro de série et les adresses réseau de l'ordinateur : le joindre au billet seulement.
+
 ## Syntaxe
 
 ```powershell

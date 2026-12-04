@@ -7,6 +7,15 @@ Runs the read-only diagnostics of the module on the local computer and saves the
 
 It answers the last question of a first-level ticket: *how do I hand over what I checked, without ten screenshots?*
 
+> [!NOTE]
+> **Key points**
+>
+> - It only creates its HTML file: it supports `-WhatIf` and `-Confirm`, and replaces an existing file only with `-Force`.
+> - `-Section` chooses among `System`, `Network`, `Disk` and `Software`; `-TicketNumber` adds the ticket number to the header.
+> - One self-contained file: CSS embedded, no script, every value from the computer HTML-encoded.
+> - A section that fails is written as *Not collected* with the reason; `-PassThru` returns the file written (`System.IO.FileInfo`).
+> - The report contains the serial number and network addresses of the computer: attach it to the ticket only.
+
 ## Syntax
 
 ```powershell
