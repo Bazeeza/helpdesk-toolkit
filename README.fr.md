@@ -30,6 +30,15 @@
 | Statut | Stable : version 1.0.0 publiée le 2026-11-09, changements suivants dans le [journal des modifications](CHANGELOG.fr.md) |
 | Lire en premier | [Démarrage rapide](#démarrage-rapide), puis le [tableau des commandes](#commandes) |
 
+> [!NOTE]
+> **Points clés**
+>
+> - Six commandes fonctionnent sous Windows PowerShell 5.1 et PowerShell 7 et renvoient des objets que l'on peut filtrer, exporter en CSV ou placer dans un rapport HTML.
+> - Chaque commande ne fait que lire l'ordinateur, sauf `Clear-TempFiles` (aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport`, qui ne crée que son fichier de rapport.
+> - `Get-InstalledSoftware` lit le registre et n'interroge jamais `Win32_Product`.
+> - Chaque commande a une aide complète dans le terminal : `Get-Help <commande> -Full` et `Get-Help about_HelpdeskToolkit`.
+> - PSScriptAnalyzer et Pester tournent dans la CI et en local avec `.\Invoke-Tests.ps1`.
+
 > **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
 
 ---

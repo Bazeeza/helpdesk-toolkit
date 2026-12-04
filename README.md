@@ -30,6 +30,15 @@
 | Status | Stable: version 1.0.0 released on 2026-11-09, later changes in the [changelog](CHANGELOG.md) |
 | Start here | [Quick start](#quick-start), then the [commands table](#commands) |
 
+> [!NOTE]
+> **Key points**
+>
+> - Six commands run in Windows PowerShell 5.1 and PowerShell 7 and return objects that can be filtered, exported to CSV or put in an HTML report.
+> - Every command only reads the computer, except `Clear-TempFiles` (preview with `-WhatIf`, confirmation by default) and `Export-HelpdeskReport`, which only creates its report file.
+> - `Get-InstalledSoftware` reads the registry and never queries `Win32_Product`.
+> - Every command has a complete help page in the shell: `Get-Help <command> -Full` and `Get-Help about_HelpdeskToolkit`.
+> - PSScriptAnalyzer and Pester run in the CI and locally with `.\Invoke-Tests.ps1`.
+
 > **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
 
 ---
