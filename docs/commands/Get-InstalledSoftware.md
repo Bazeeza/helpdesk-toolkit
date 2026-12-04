@@ -7,6 +7,14 @@ Lists the programs installed on the local computer: name, version, publisher, in
 
 It answers the software questions of a ticket: *is the application installed? which version? since when? what was installed just before the problem started?*
 
+> [!NOTE]
+> **Key points**
+>
+> - Read-only, no administrator rights needed; it reads the local computer only.
+> - Reads three registry uninstall keys (64-bit, 32-bit and current user) and never queries `Win32_Product`.
+> - `-Name` accepts wildcards, `-Scope` is `All`, `Machine` or `User`, and `-IncludeHidden` adds system components and updates.
+> - Returns one flat `HelpdeskToolkit.InstalledSoftware` object per program, ready for CSV.
+
 ## Syntax
 
 ```powershell

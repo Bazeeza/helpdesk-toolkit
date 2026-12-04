@@ -32,6 +32,29 @@ Scripts that combine the commands of the module for common tickets. Each one loa
 > [!NOTE]
 > `Get-TicketSummary.ps1` leaves out the serial number, the MAC address and the IP address: the notes of a ticket are often read by more people than its attachments. The CSV inventory and the HTML report describe the real computer: attach them to the ticket only.
 
+## Which commands each script calls
+
+```mermaid
+flowchart LR
+    TS["Get-TicketSummary.ps1"] --> GSR["Get-SystemReport"]
+    TS --> TNH["Test-NetworkHealth"]
+    TS --> GDH["Get-DiskHealth"]
+    TS --> NOTES["Lines for the notes<br/>optional clipboard"]
+    DT["Invoke-DiskSpaceTriage.ps1"] --> GDH
+    DT -->|"-WhatIf, then only with -Clean"| CTF["Clear-TempFiles"]
+    SI["Export-SoftwareInventory.ps1"] --> GIS["Get-InstalledSoftware"]
+    SI --> CSV["One CSV file"]
+    SR["New-SampleReport.ps1"] -->|"fictitious results"| CRH["ConvertTo-ReportHtml<br/>private page builder"]
+    CRH --> HTML["One HTML file"]
+
+    classDef script fill:#070d1c,stroke:#c792ea,color:#ffffff
+    classDef cmd fill:#070d1c,stroke:#2b9dff,color:#ffffff
+    classDef out fill:#070d1c,stroke:#3fe0a0,color:#ffffff
+    class TS,DT,SI,SR script
+    class GSR,TNH,GDH,CTF,GIS,CRH cmd
+    class NOTES,CSV,HTML out
+```
+
 ## Why a sample report
 
 `Export-HelpdeskReport` always reads the computer it runs on, so a real report contains a real serial number, MAC address and program list. `New-SampleReport.ps1` gives the same page builder invented values instead: the name `PC-EXAMPLE01`, documentation addresses from `192.0.2.0/24` ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)) and the documentation MAC block `00-00-5E-00-53-xx` ([RFC 7042](https://www.rfc-editor.org/rfc/rfc7042)). The screenshots of the [README](../README.md#what-the-report-looks-like) come from it.

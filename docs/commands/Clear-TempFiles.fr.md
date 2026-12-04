@@ -7,6 +7,14 @@ Supprime les anciens fichiers des dossiers temporaires pour libérer de l'espace
 
 Elle répond à la question qui suit un disque plein : *combien d'espace peut-on libérer sans risque, tout de suite ?*
 
+> [!NOTE]
+> **Points clés**
+>
+> - Pas en lecture seule : elle supprime des fichiers. `-WhatIf` montre un aperçu et ne supprime rien ; par défaut, elle demande avant chaque emplacement (impact `High`).
+> - Deux emplacements fixes seulement : `User` (par défaut) et `Windows`, qui exige des droits d'administrateur. Aucun chemin libre n'est accepté.
+> - Seuls les fichiers créés et modifiés il y a plus de `-OlderThanDays` jours (par défaut `7`) sont supprimés ; les fichiers en cours d'utilisation sont ignorés et comptés.
+> - Retourne un objet `HelpdeskToolkit.TempCleanup` par emplacement qui a passé les vérifications de sécurité.
+
 ## Syntaxe
 
 ```powershell

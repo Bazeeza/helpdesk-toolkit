@@ -32,6 +32,29 @@ Des scripts qui combinent les commandes du module pour les billets courants. Cha
 > [!NOTE]
 > `Get-TicketSummary.ps1` omet le numéro de série, l'adresse MAC et l'adresse IP : les notes d'un billet sont souvent lues par plus de personnes que ses pièces jointes. L'inventaire CSV et le rapport HTML décrivent le vrai poste : joignez-les au billet seulement.
 
+## Commandes appelées par chaque script
+
+```mermaid
+flowchart LR
+    TS["Get-TicketSummary.ps1"] --> GSR["Get-SystemReport"]
+    TS --> TNH["Test-NetworkHealth"]
+    TS --> GDH["Get-DiskHealth"]
+    TS --> NOTES["Lignes pour les notes<br/>presse-papiers en option"]
+    DT["Invoke-DiskSpaceTriage.ps1"] --> GDH
+    DT -->|"-WhatIf, puis seulement avec -Clean"| CTF["Clear-TempFiles"]
+    SI["Export-SoftwareInventory.ps1"] --> GIS["Get-InstalledSoftware"]
+    SI --> CSV["Un fichier CSV"]
+    SR["New-SampleReport.ps1"] -->|"résultats fictifs"| CRH["ConvertTo-ReportHtml<br/>constructeur de page interne"]
+    CRH --> HTML["Un fichier HTML"]
+
+    classDef script fill:#070d1c,stroke:#c792ea,color:#ffffff
+    classDef cmd fill:#070d1c,stroke:#2b9dff,color:#ffffff
+    classDef out fill:#070d1c,stroke:#3fe0a0,color:#ffffff
+    class TS,DT,SI,SR script
+    class GSR,TNH,GDH,CTF,GIS,CRH cmd
+    class NOTES,CSV,HTML out
+```
+
 ## Pourquoi un rapport d'exemple
 
 `Export-HelpdeskReport` lit toujours le poste sur lequel elle s'exécute : un vrai rapport contient donc un vrai numéro de série, une vraie adresse MAC et une vraie liste de programmes. `New-SampleReport.ps1` fournit plutôt des valeurs inventées au même constructeur de page : le nom `PC-EXAMPLE01`, des adresses de documentation de `192.0.2.0/24` ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)) et le bloc MAC de documentation `00-00-5E-00-53-xx` ([RFC 7042](https://www.rfc-editor.org/rfc/rfc7042)). Les captures d'écran du [README](../README.fr.md#à-quoi-ressemble-le-rapport) en proviennent.

@@ -7,6 +7,14 @@ Teste le réseau de l'ordinateur local couche par couche et indique où il s'arr
 
 Elle automatise la méthode ascendante du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) : une couche ne peut fonctionner que si les couches en dessous fonctionnent, donc la première couche qui échoue est celle où se trouve la panne.
 
+> [!NOTE]
+> **Points clés**
+>
+> - En lecture seule, sans droits d'administrateur ; elle teste seulement l'ordinateur local.
+> - Six étapes dans l'ordre : lien, adresse IP, passerelle, Internet, DNS et port TCP ; chacune est `Pass`, `Fail`, `Warning` ou `Skipped`.
+> - Retourne un objet `HelpdeskToolkit.NetworkHealth` ; `FailedStep` et `Diagnosis` nomment la première couche en échec et ce qu'elle signifie.
+> - Tous les paramètres sont facultatifs : `-TargetHost` et `-Port` (par défaut `443`) choisissent le service testé à l'étape 6.
+
 ## Syntaxe
 
 ```powershell

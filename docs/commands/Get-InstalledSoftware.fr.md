@@ -7,6 +7,14 @@ Liste les programmes installés sur l'ordinateur local : nom, version, éditeur,
 
 Elle répond aux questions logicielles d'un billet : *l'application est-elle installée ? quelle version ? depuis quand ? qu'est-ce qui a été installé juste avant le début du problème ?*
 
+> [!NOTE]
+> **Points clés**
+>
+> - En lecture seule, sans droits d'administrateur ; elle lit seulement l'ordinateur local.
+> - Lit trois clés de désinstallation du registre (64 bits, 32 bits et utilisateur courant) et n'interroge jamais `Win32_Product`.
+> - `-Name` accepte les caractères génériques, `-Scope` vaut `All`, `Machine` ou `User`, et `-IncludeHidden` ajoute les composants système et les mises à jour.
+> - Retourne un objet plat `HelpdeskToolkit.InstalledSoftware` par programme, prêt pour le CSV.
+
 ## Syntaxe
 
 ```powershell

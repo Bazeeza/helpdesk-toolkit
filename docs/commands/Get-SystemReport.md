@@ -5,6 +5,14 @@
 
 Collects the system facts asked at the start of a ticket: Windows version, hardware, serial number, memory, disks and uptime. One object per computer, read-only, no administrator rights needed on the local computer.
 
+> [!NOTE]
+> **Key points**
+>
+> - Read-only, no administrator rights needed on the local computer.
+> - One parameter, `-ComputerName` (default: the local computer), with pipeline input; remote computers are queried through WinRM.
+> - Returns one `HelpdeskToolkit.SystemReport` object per computer, read with `Get-CimInstance`.
+> - An unreachable computer gives a non-terminating error and the other computers are still reported.
+
 ## Syntax
 
 ```powershell
