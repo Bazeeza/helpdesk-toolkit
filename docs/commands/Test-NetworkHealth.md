@@ -7,6 +7,14 @@ Tests the network of the local computer layer by layer and tells where it stops:
 
 It automates the bottom-up method of the [Network Troubleshooting runbook](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md): a layer can only work if the layers below it work, so the first layer that fails is where the fault is.
 
+> [!NOTE]
+> **Key points**
+>
+> - Read-only, no administrator rights needed; it tests the local computer only.
+> - Six steps in order: link, IP address, gateway, Internet, DNS and TCP port; each one is `Pass`, `Fail`, `Warning` or `Skipped`.
+> - Returns one `HelpdeskToolkit.NetworkHealth` object; `FailedStep` and `Diagnosis` name the first layer that failed and what it means.
+> - Every parameter is optional: `-TargetHost` and `-Port` (default `443`) choose the service tested in step 6.
+
 ## Syntax
 
 ```powershell
