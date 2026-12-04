@@ -5,6 +5,15 @@
 
 This page explains how `HelpdeskToolkit` is organized, how PowerShell loads it, and why each design choice was made.
 
+> [!NOTE]
+> **Key points**
+>
+> - One function per file: `Public` holds the exported commands, `Private` the helpers that are never exported.
+> - The root module dot-sources `Private`, then `Public`, and exports only the `Public` names, which the manifest lists in `FunctionsToExport`.
+> - Windows PowerShell 5.1 is the minimum, source files are ASCII, and the CI runs the tests in both 5.1 and 7.
+> - Diagnostic commands only read; `Clear-TempFiles` and `Export-HelpdeskReport` support `-WhatIf` and `-Confirm`.
+> - Commands return objects; `Export-HelpdeskReport` collects them and `ConvertTo-ReportHtml` renders the HTML page.
+
 ## Folder layout
 
 ```text
