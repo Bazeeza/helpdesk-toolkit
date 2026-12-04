@@ -7,6 +7,14 @@ Removes old files from the temporary folders to free disk space. It is the **onl
 
 It answers the follow-up question of a full disk: *how much space can be freed safely, right now?*
 
+> [!NOTE]
+> **Key points**
+>
+> - Not read-only: it removes files. `-WhatIf` previews and removes nothing; by default it asks before each location (impact `High`).
+> - Two fixed locations only: `User` (default) and `Windows`, which needs administrator rights. No free path is accepted.
+> - Only files created and written more than `-OlderThanDays` days ago (default `7`) are removed; files in use are skipped and counted.
+> - Returns one `HelpdeskToolkit.TempCleanup` object per location that passed the safety checks.
+
 ## Syntax
 
 ```powershell
