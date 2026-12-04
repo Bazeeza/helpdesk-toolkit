@@ -5,6 +5,22 @@
 
 Merci d'aider à améliorer `HelpdeskToolkit`. Chaque modification passe par une pull request (demande de fusion) et doit réussir le [CI](.github/workflows/ci.yml).
 
+```mermaid
+flowchart LR
+    CODE["Fonction Public<br/>un fichier par commande"] --> EXP["FunctionsToExport<br/>dans le manifeste"]
+    EXP --> TEST["Tests Pester<br/>avec simulations"]
+    TEST --> DOCS["Page de la commande<br/>en anglais et en français"]
+    DOCS --> LOG["CHANGELOG<br/>section Unreleased"]
+    LOG --> LOCAL["Invoke-Tests.ps1<br/>dans Windows PowerShell 5.1"]
+    LOCAL --> PR["Pull request"]
+    PR --> CI["Vérifications du CI"]
+
+    classDef work fill:#070d1c,stroke:#2b9dff,color:#ffffff
+    classDef check fill:#070d1c,stroke:#3fe0a0,color:#ffffff
+    class CODE,EXP,TEST,DOCS,LOG work
+    class LOCAL,PR,CI check
+```
+
 ## Avant d'ouvrir une pull request
 
 ```powershell

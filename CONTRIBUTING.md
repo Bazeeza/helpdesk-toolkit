@@ -5,6 +5,22 @@
 
 Thank you for helping improve `HelpdeskToolkit`. Every change goes through a pull request and must pass the [CI](.github/workflows/ci.yml).
 
+```mermaid
+flowchart LR
+    CODE["Public function<br/>one file per command"] --> EXP["FunctionsToExport<br/>in the manifest"]
+    EXP --> TEST["Pester tests<br/>with mocks"]
+    TEST --> DOCS["Command page<br/>English and French"]
+    DOCS --> LOG["CHANGELOG<br/>Unreleased section"]
+    LOG --> LOCAL["Invoke-Tests.ps1<br/>in Windows PowerShell 5.1"]
+    LOCAL --> PR["Pull request"]
+    PR --> CI["CI checks"]
+
+    classDef work fill:#070d1c,stroke:#2b9dff,color:#ffffff
+    classDef check fill:#070d1c,stroke:#3fe0a0,color:#ffffff
+    class CODE,EXP,TEST,DOCS,LOG work
+    class LOCAL,PR,CI check
+```
+
 ## Before you open a pull request
 
 ```powershell
