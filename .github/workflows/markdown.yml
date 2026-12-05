@@ -15,7 +15,7 @@ jobs:
   markdownlint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Rules are listed in .markdownlint-cli2.jsonc
       - name: Lint Markdown
@@ -26,7 +26,7 @@ jobs:
   links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # --offline: only links between files of the repository are checked,
       # so an external site being slow cannot make the build fail
@@ -42,12 +42,12 @@ jobs:
     # to an existing file (rules of docs/STYLE.md in Technical-Runbooks).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The checker lives in Technical-Runbooks; it is pinned to a commit so a
       # change there cannot alter this check without a review here
       - name: Get Test-ReadmePair.ps1
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Bazeeza/Technical-Runbooks
           ref: 8998589a9f7e49c73fa21a25133d136e88c0e3c3
