@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- `Get-PendingReboot`: tells whether Windows is waiting for a restart, why, and since when the computer has been running. Reads four signals (Windows servicing, Windows Update, computer name change, file operations planned for the next start) and returns `Required`, `Possible`, `Unknown` or `NotRequired` with one line per reason. Read-only, never restarts the computer.
+- Private helper `Get-RegistryKeyState`: presence of a registry key and one of its values, in the 64-bit view; a missing key is an answer, an unreadable key is an error.
+- `examples/Get-TicketSummary.ps1` writes a `Restart` line with the status and the reasons.
+- Reference page [docs/commands/Get-PendingReboot.md](docs/commands/Get-PendingReboot.md).
 - French version (`.fr.md`) of every document: README, architecture, the six command reference pages, examples, contributing guide and this changelog, with language buttons under each title and an at-a-glance table in the READMEs. The help in the shell stays in English.
 
 ## [1.0.0] - 2026-11-09

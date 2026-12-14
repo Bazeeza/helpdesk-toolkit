@@ -8,10 +8,11 @@
 .DESCRIPTION
     The HTML report is the evidence to attach; the ticket notes need a few
     lines that the next technician reads in ten seconds. This script runs
-    Get-SystemReport, Test-NetworkHealth and Get-DiskHealth on the local
-    computer and writes:
+    Get-SystemReport, Get-PendingReboot, Test-NetworkHealth and
+    Get-DiskHealth on the local computer and writes:
 
       - the computer, its model, Windows build and uptime;
+      - whether Windows is waiting for a restart, and why;
       - the network result: every step answered, or the layer that failed
         and its diagnosis;
       - the disk status and each issue found.
@@ -56,6 +57,7 @@ $manifest = Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 
 Import-Module -Name $manifest -Force
 
 $system = Get-SystemReport
+$reboot = Get-PendingReboot
 $network = Test-NetworkHealth
 $disk = Get-DiskHealth
 
@@ -66,6 +68,11 @@ if ($TicketNumber) {
 }
 $lines.Add($title)
 $lines.Add(('System : {0} {1}, {2} build {3}, up {4}' -f $system.Manufacturer, $system.Model, $system.OperatingSystem, $system.Build, $system.UptimeText))
+
+$lines.Add("Restart: $($reboot.Status)")
+foreach ($reason in $reboot.Reasons) {
+    $lines.Add("         - $reason")
+}
 
 if ($network.Healthy) {
     $warnings = @($network.Checks | Where-Object { $_.Status -eq 'Warning' } | ForEach-Object { $_.Name })

@@ -26,6 +26,7 @@
         'Export-HelpdeskReport'
         'Get-DiskHealth'
         'Get-InstalledSoftware'
+        'Get-PendingReboot'
         'Get-SystemReport'
         'Test-NetworkHealth'
     )

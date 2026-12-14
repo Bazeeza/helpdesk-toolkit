@@ -24,8 +24,9 @@ helpdesk-toolkit/
 │   ├── HelpdeskToolkit.Types.ps1xml  Vue par défaut des objets de rapport dans la console
 │   ├── Public/                   Une commande exportée par fichier, nom du fichier = nom de la commande
 │   └── Private/                  Fonctions internes, jamais exportées (ConvertFrom-StorageCode, ConvertTo-InstallDate,
-│                                 Format-ByteSize, Format-Uptime, Get-StorageReliability, Get-TempFileCandidate,
-│                                 Get-TempLocation, Get-UninstallRegistryEntry, Test-IcmpEcho, Test-TcpPort)
+│                                 Format-ByteSize, Format-Uptime, Get-RegistryKeyState, Get-StorageReliability,
+│                                 Get-TempFileCandidate, Get-TempLocation, Get-UninstallRegistryEntry,
+│                                 Test-IcmpEcho, Test-TcpPort)
 │                                 et les constructeurs du rapport HTML (ConvertTo-HtmlText, ConvertTo-ReportHtml,
 │                                 ConvertTo-ReportTable, ConvertTo-StatusBadge, Get-ReportStatusLevel, Get-ReportStyleSheet)
 ├── Tests/
@@ -80,6 +81,7 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 | **Analyse indépendante de la culture** | Les dates écrites en texte par les programmes d'installation (`20260115`, `1/15/2026`) sont analysées avec la culture invariante : un poste en français canadien donne ainsi la même date qu'un poste en anglais. Une valeur illisible reste vide au lieu de devenir une date erronée. |
 | **Codes traduits d'après la documentation, jamais devinés** | Les classes de stockage retournent des nombres (`MediaType = 4`). `ConvertFrom-StorageCode` les traduit avec les tables publiées par Microsoft et affiche toute autre valeur comme `Unknown (<code>)`. |
 | **Les données manquantes sont signalées, pas cachées** | Sans élévation, Windows ne retourne aucun compteur de fiabilité des disques et aucune erreur. `Get-DiskHealth` définit `ReliabilityAvailable = False` au lieu de signaler zéro erreur qui n'a jamais été lue, et son statut est au moins `Unknown` quand aucun disque physique ne peut être lu. |
+| **Une clé absente n'est pas un accès refusé** | Windows signale certains états par la seule présence d'une clé. `Get-RegistryKeyState` retourne `Exists = False` pour une clé absente, mais lève une erreur pour une clé illisible : `Get-PendingReboot` indique alors `Unknown` au lieu d'annoncer que rien n'est en attente. |
 | **Collecter, puis afficher** | `Export-HelpdeskReport` ne fait qu'appeler les commandes publiques et écrire le fichier ; `ConvertTo-ReportHtml` ne fait que transformer des objets en HTML. La page peut donc être testée avec des résultats fictifs, et les commandes continuent de retourner des objets au lieu de texte formaté. |
 | **Toute valeur venant du poste est non fiable** | Les noms de programmes, les étiquettes et les messages d'erreur sont encodés en HTML à un seul endroit, `ConvertTo-HtmlText`, et la page interdit les scripts avec une Content-Security-Policy (voir [plus bas](#le-rapport-html)). |
 | **Les tests et les exemples utilisent des valeurs de documentation** | Postes fictifs (`PC-EXAMPLE01`), la plage d'adresses `192.0.2.0/24` (RFC 5737) et le bloc MAC `00-00-5E-00-53-xx` (RFC 7042) : aucun vrai numéro de série, aucune vraie adresse ni aucun vrai nom d'hôte ne se retrouve dans le dépôt. |
@@ -88,7 +90,7 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 
 ## Commandes
 
-Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six commandes.
+Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes.
 
 | Commande | Rôle | Depuis |
 |---|---|---|
@@ -98,6 +100,7 @@ Le module est construit une commande à la fois, chacune avec ses tests et sa do
 | [`Get-DiskHealth`](commands/Get-DiskHealth.fr.md) | Espace libre de chaque volume par rapport à des seuils, santé signalée par chaque disque physique, un statut global et les problèmes | Disponible (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.fr.md) | Supprime les anciens fichiers temporaires avec `-WhatIf` et `-Confirm`, emplacements fixes seulement, liens jamais suivis | Disponible (0.5.0) |
 | [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.fr.md) | Un fichier HTML autonome qui regroupe les quatre diagnostics, pour le billet | Disponible (0.6.0) |
+| [`Get-PendingReboot`](commands/Get-PendingReboot.fr.md) | Quatre signaux de redémarrage en attente lus dans le registre, un statut global, les raisons et le temps de fonctionnement | Après la 1.0.0, pas encore publiée dans une version |
 
 `Test-NetworkHealth` suit la méthode couche par couche du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) du dépôt Technical Runbooks.
 
