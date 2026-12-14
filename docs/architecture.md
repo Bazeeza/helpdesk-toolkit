@@ -24,8 +24,9 @@ helpdesk-toolkit/
 │   ├── HelpdeskToolkit.Types.ps1xml  Default console view of the report objects
 │   ├── Public/                   One exported command per file, file name = command name
 │   └── Private/                  Internal helpers, never exported (ConvertFrom-StorageCode, ConvertTo-InstallDate,
-│                                 Format-ByteSize, Format-Uptime, Get-StorageReliability, Get-TempFileCandidate,
-│                                 Get-TempLocation, Get-UninstallRegistryEntry, Test-IcmpEcho, Test-TcpPort)
+│                                 Format-ByteSize, Format-Uptime, Get-RegistryKeyState, Get-StorageReliability,
+│                                 Get-TempFileCandidate, Get-TempLocation, Get-UninstallRegistryEntry,
+│                                 Test-IcmpEcho, Test-TcpPort)
 │                                 and the HTML report builders (ConvertTo-HtmlText, ConvertTo-ReportHtml,
 │                                 ConvertTo-ReportTable, ConvertTo-StatusBadge, Get-ReportStatusLevel, Get-ReportStyleSheet)
 ├── Tests/
@@ -80,6 +81,7 @@ A file that fails to load stops the import with its name in the error message, i
 | **Culture-independent parsing** | Dates written as text by installers (`20260115`, `1/15/2026`) are parsed with the invariant culture, so a French-Canadian workstation gives the same date as an English one. A value that cannot be read stays empty instead of becoming a wrong date. |
 | **Codes translated from the documentation, never guessed** | Storage classes return numbers (`MediaType = 4`). `ConvertFrom-StorageCode` translates them with the tables published by Microsoft and shows any other value as `Unknown (<code>)`. |
 | **Missing data is said, not hidden** | Without elevation, Windows returns no disk reliability counters and no error. `Get-DiskHealth` sets `ReliabilityAvailable = False` instead of reporting zero errors that were never read, and its status is at least `Unknown` when no physical disk can be read. |
+| **A missing key is not a refused access** | Windows signals some states by the mere presence of a key. `Get-RegistryKeyState` returns `Exists = False` for a missing key but throws for a key that cannot be read, so `Get-PendingReboot` says `Unknown` instead of announcing that nothing is pending. |
 | **Collect, then render** | `Export-HelpdeskReport` only calls the public commands and writes the file; `ConvertTo-ReportHtml` only turns objects into HTML. The page can therefore be tested with fictitious results, and the commands keep returning objects instead of formatted text. |
 | **Every value from the computer is untrusted** | Program names, labels and error messages are HTML-encoded in one place, `ConvertTo-HtmlText`, and the page forbids scripts with a Content-Security-Policy (see [below](#the-html-report)). |
 | **Tests and examples use documentation values** | Fictitious computers (`PC-EXAMPLE01`), the address range `192.0.2.0/24` (RFC 5737) and the MAC block `00-00-5E-00-53-xx` (RFC 7042): no real serial number, address or host name ends up in the repository. |
@@ -88,7 +90,7 @@ A file that fails to load stops the import with its name in the error message, i
 
 ## Commands
 
-The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the six commands.
+The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the first six commands.
 
 | Command | Purpose | Since |
 |---|---|---|
@@ -98,6 +100,7 @@ The module is built one command at a time, each with its tests and documentation
 | [`Get-DiskHealth`](commands/Get-DiskHealth.md) | Free space of each volume against thresholds, health reported by each physical disk, one overall status and the issues | Available (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.md) | Remove old temporary files with `-WhatIf` and `-Confirm`, fixed locations only, links never followed | Available (0.5.0) |
 | [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.md) | One self-contained HTML file that combines the four diagnostics, for the ticket | Available (0.6.0) |
+| [`Get-PendingReboot`](commands/Get-PendingReboot.md) | Four pending restart signals read from the registry, one overall status, the reasons and the uptime | After 1.0.0, not released yet |
 
 `Test-NetworkHealth` follows the layer-by-layer method of the [Network Troubleshooting runbook](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md) of the Technical Runbooks repository.
 
