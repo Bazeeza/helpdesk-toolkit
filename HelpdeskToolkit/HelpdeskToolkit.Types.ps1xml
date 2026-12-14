@@ -197,4 +197,25 @@
       </MemberSet>
     </Members>
   </Type>
+  <Type>
+    <Name>HelpdeskToolkit.PendingReboot</Name>
+    <Members>
+      <MemberSet>
+        <Name>PSStandardMembers</Name>
+        <Members>
+          <PropertySet>
+            <Name>DefaultDisplayPropertySet</Name>
+            <ReferencedProperties>
+              <Name>ComputerName</Name>
+              <Name>Status</Name>
+              <Name>Reasons</Name>
+              <Name>LastBootTime</Name>
+              <Name>UptimeText</Name>
+              <Name>Checks</Name>
+            </ReferencedProperties>
+          </PropertySet>
+        </Members>
+      </MemberSet>
+    </Members>
+  </Type>
 </Types>

@@ -37,6 +37,9 @@ COMMANDS
                            and the health reported by each physical disk,
                            with one overall status and a list of issues.
 
+    Get-PendingReboot      Is Windows waiting for a restart, why, and since
+                           when is the computer running? Never restarts it.
+
     Clear-TempFiles        Removes old files from the temporary folders.
                            The only command that changes the computer.
 
@@ -44,9 +47,9 @@ COMMANDS
                            file: summary cards, then the details.
 
 SAFETY
-    Get-SystemReport, Test-NetworkHealth, Get-InstalledSoftware and
-    Get-DiskHealth only read. They change no setting and need no
-    administrator rights.
+    Get-SystemReport, Test-NetworkHealth, Get-InstalledSoftware,
+    Get-DiskHealth and Get-PendingReboot only read. They change no setting
+    and need no administrator rights.
 
     Export-HelpdeskReport only creates its report file. It replaces an
     existing file only with -Force, and writes nothing with -WhatIf.
@@ -62,10 +65,11 @@ PRIVACY
 
 A TYPICAL TICKET
     1  Get-SystemReport                      who and what is the computer?
-    2  Test-NetworkHealth                    is the network the problem?
-    3  Get-DiskHealth                        is the disk full or failing?
-    4  Clear-TempFiles -WhatIf               how much would a cleanup free?
-    5  Export-HelpdeskReport -TicketNumber   attach the evidence, escalate
+    2  Get-PendingReboot                     does it only need a restart?
+    3  Test-NetworkHealth                    is the network the problem?
+    4  Get-DiskHealth                        is the disk full or failing?
+    5  Clear-TempFiles -WhatIf               how much would a cleanup free?
+    6  Export-HelpdeskReport -TicketNumber   attach the evidence, escalate
 
 EXAMPLES
     Load the module from the folder of the repository:
@@ -103,6 +107,7 @@ SEE ALSO
     Test-NetworkHealth
     Get-InstalledSoftware
     Get-DiskHealth
+    Get-PendingReboot
     Clear-TempFiles
     Export-HelpdeskReport
     about_Execution_Policies
