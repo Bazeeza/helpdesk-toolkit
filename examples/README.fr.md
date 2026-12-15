@@ -16,7 +16,7 @@ Des scripts qui combinent les commandes du module pour les billets courants. Cha
 
 | Script | Billet | Modifie le poste ? |
 |---|---|---|
-| [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) | Tout billet : quelques lignes pour les notes (système, redémarrage en attente, résultat réseau, problèmes de disque), copiées en option dans le presse-papiers | Non |
+| [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) | Tout billet : quelques lignes pour les notes (système, redémarrage en attente, plantages récents, résultat réseau, problèmes de disque), copiées en option dans le presse-papiers | Non |
 | [`Invoke-DiskSpaceTriage.ps1`](Invoke-DiskSpaceTriage.ps1) | « Mon disque est plein » : santé des disques, aperçu du nettoyage, puis nettoyage seulement avec `-Clean` | Seulement avec `-Clean`, après une confirmation |
 | [`Export-SoftwareInventory.ps1`](Export-SoftwareInventory.ps1) | « Quelle version est installée ? » : inventaire dans un fichier CSV qui s'ouvre dans Excel | Crée un fichier CSV |
 | [`New-SampleReport.ps1`](New-SampleReport.ps1) | Démonstration : le rapport HTML construit à partir de résultats fictifs | Crée un fichier HTML |
@@ -38,6 +38,7 @@ Des scripts qui combinent les commandes du module pour les billets courants. Cha
 flowchart LR
     TS["Get-TicketSummary.ps1"] --> GSR["Get-SystemReport"]
     TS --> GPR["Get-PendingReboot"]
+    TS --> GCH["Get-CrashHistory"]
     TS --> TNH["Test-NetworkHealth"]
     TS --> GDH["Get-DiskHealth"]
     TS --> NOTES["Lignes pour les notes<br/>presse-papiers en option"]
@@ -52,7 +53,7 @@ flowchart LR
     classDef cmd fill:#070d1c,stroke:#2b9dff,color:#ffffff
     classDef out fill:#070d1c,stroke:#3fe0a0,color:#ffffff
     class TS,DT,SI,SR script
-    class GSR,GPR,TNH,GDH,CTF,GIS,CRH cmd
+    class GSR,GPR,GCH,TNH,GDH,CTF,GIS,CRH cmd
     class NOTES,CSV,HTML out
 ```
 

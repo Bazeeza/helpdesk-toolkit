@@ -16,7 +16,7 @@ Scripts that combine the commands of the module for common tickets. Each one loa
 
 | Script | Ticket | Changes the computer? |
 |---|---|---|
-| [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) | Any ticket: a few lines for the notes (system, pending restart, network result, disk issues), optionally copied to the clipboard | No |
+| [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) | Any ticket: a few lines for the notes (system, pending restart, recent crashes, network result, disk issues), optionally copied to the clipboard | No |
 | [`Invoke-DiskSpaceTriage.ps1`](Invoke-DiskSpaceTriage.ps1) | "My disk is full": disk health, cleanup preview, then cleanup only with `-Clean` | Only with `-Clean`, after a confirmation |
 | [`Export-SoftwareInventory.ps1`](Export-SoftwareInventory.ps1) | "Which version is installed?": inventory as a CSV file that opens in Excel | Creates one CSV file |
 | [`New-SampleReport.ps1`](New-SampleReport.ps1) | Demonstration: the HTML report built from fictitious results | Creates one HTML file |
@@ -38,6 +38,7 @@ Scripts that combine the commands of the module for common tickets. Each one loa
 flowchart LR
     TS["Get-TicketSummary.ps1"] --> GSR["Get-SystemReport"]
     TS --> GPR["Get-PendingReboot"]
+    TS --> GCH["Get-CrashHistory"]
     TS --> TNH["Test-NetworkHealth"]
     TS --> GDH["Get-DiskHealth"]
     TS --> NOTES["Lines for the notes<br/>optional clipboard"]
@@ -52,7 +53,7 @@ flowchart LR
     classDef cmd fill:#070d1c,stroke:#2b9dff,color:#ffffff
     classDef out fill:#070d1c,stroke:#3fe0a0,color:#ffffff
     class TS,DT,SI,SR script
-    class GSR,GPR,TNH,GDH,CTF,GIS,CRH cmd
+    class GSR,GPR,GCH,TNH,GDH,CTF,GIS,CRH cmd
     class NOTES,CSV,HTML out
 ```
 

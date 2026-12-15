@@ -8,11 +8,13 @@
 .DESCRIPTION
     The HTML report is the evidence to attach; the ticket notes need a few
     lines that the next technician reads in ten seconds. This script runs
-    Get-SystemReport, Get-PendingReboot, Test-NetworkHealth and
-    Get-DiskHealth on the local computer and writes:
+    Get-SystemReport, Get-PendingReboot, Get-CrashHistory,
+    Test-NetworkHealth and Get-DiskHealth on the local computer and writes:
 
       - the computer, its model, Windows build and uptime;
       - whether Windows is waiting for a restart, and why;
+      - the unexpected restarts and application crashes of the last 14
+        days;
       - the network result: every step answered, or the layer that failed
         and its diagnosis;
       - the disk status and each issue found.
@@ -58,6 +60,7 @@ Import-Module -Name $manifest -Force
 
 $system = Get-SystemReport
 $reboot = Get-PendingReboot
+$crashes = Get-CrashHistory
 $network = Test-NetworkHealth
 $disk = Get-DiskHealth
 
@@ -71,6 +74,11 @@ $lines.Add(('System : {0} {1}, {2} build {3}, up {4}' -f $system.Manufacturer, $
 
 $lines.Add("Restart: $($reboot.Status)")
 foreach ($reason in $reboot.Reasons) {
+    $lines.Add("         - $reason")
+}
+
+$lines.Add(('Crashes: {0} over the last {1} days' -f $crashes.Status, $crashes.Days))
+foreach ($reason in $crashes.Reasons) {
     $lines.Add("         - $reason")
 }
 
