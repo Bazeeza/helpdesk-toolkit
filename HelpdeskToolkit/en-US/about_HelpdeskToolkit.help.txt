@@ -40,6 +40,10 @@ COMMANDS
     Get-PendingReboot      Is Windows waiting for a restart, why, and since
                            when is the computer running? Never restarts it.
 
+    Get-CrashHistory       Unexpected restarts, stop codes, application
+                           crashes and hangs of the last days, read from
+                           the System and Application event logs.
+
     Clear-TempFiles        Removes old files from the temporary folders.
                            The only command that changes the computer.
 
@@ -48,8 +52,8 @@ COMMANDS
 
 SAFETY
     Get-SystemReport, Test-NetworkHealth, Get-InstalledSoftware,
-    Get-DiskHealth and Get-PendingReboot only read. They change no setting
-    and need no administrator rights.
+    Get-DiskHealth, Get-PendingReboot and Get-CrashHistory only read. They
+    change no setting and need no administrator rights.
 
     Export-HelpdeskReport only creates its report file. It replaces an
     existing file only with -Force, and writes nothing with -WhatIf.
@@ -66,6 +70,7 @@ PRIVACY
 A TYPICAL TICKET
     1  Get-SystemReport                      who and what is the computer?
     2  Get-PendingReboot                     does it only need a restart?
+       Get-CrashHistory                      does it crash, and since when?
     3  Test-NetworkHealth                    is the network the problem?
     4  Get-DiskHealth                        is the disk full or failing?
     5  Clear-TempFiles -WhatIf               how much would a cleanup free?
@@ -108,6 +113,7 @@ SEE ALSO
     Get-InstalledSoftware
     Get-DiskHealth
     Get-PendingReboot
+    Get-CrashHistory
     Clear-TempFiles
     Export-HelpdeskReport
     about_Execution_Policies

@@ -218,4 +218,45 @@
       </MemberSet>
     </Members>
   </Type>
+  <Type>
+    <Name>HelpdeskToolkit.CrashHistory</Name>
+    <Members>
+      <MemberSet>
+        <Name>PSStandardMembers</Name>
+        <Members>
+          <PropertySet>
+            <Name>DefaultDisplayPropertySet</Name>
+            <ReferencedProperties>
+              <Name>ComputerName</Name>
+              <Name>Days</Name>
+              <Name>Status</Name>
+              <Name>Reasons</Name>
+              <Name>TopApplications</Name>
+              <Name>Checks</Name>
+            </ReferencedProperties>
+          </PropertySet>
+        </Members>
+      </MemberSet>
+    </Members>
+  </Type>
+  <Type>
+    <Name>HelpdeskToolkit.CrashHistory.Event</Name>
+    <Members>
+      <MemberSet>
+        <Name>PSStandardMembers</Name>
+        <Members>
+          <PropertySet>
+            <Name>DefaultDisplayPropertySet</Name>
+            <ReferencedProperties>
+              <Name>TimeCreated</Name>
+              <Name>Category</Name>
+              <Name>EventId</Name>
+              <Name>Application</Name>
+              <Name>Detail</Name>
+            </ReferencedProperties>
+          </PropertySet>
+        </Members>
+      </MemberSet>
+    </Members>
+  </Type>
 </Types>
