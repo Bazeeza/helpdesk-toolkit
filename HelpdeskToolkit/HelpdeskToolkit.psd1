@@ -24,6 +24,7 @@
     FunctionsToExport    = @(
         'Clear-TempFiles'
         'Export-HelpdeskReport'
+        'Get-CrashHistory'
         'Get-DiskHealth'
         'Get-InstalledSoftware'
         'Get-PendingReboot'

@@ -14,6 +14,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 - Fonction interne `Get-RegistryKeyState` : présence d'une clé de registre et une de ses valeurs, dans la vue 64 bits ; une clé absente est une réponse, une clé illisible est une erreur.
 - `examples/Get-TicketSummary.ps1` écrit une ligne `Restart` avec le statut et les raisons.
 - Page de référence [docs/commands/Get-PendingReboot.md](docs/commands/Get-PendingReboot.fr.md).
+- `Get-CrashHistory` : résume les redémarrages inattendus et les plantages d'applications des derniers jours (`-Days`, 14 par défaut, jusqu'à 90). Lit les événements 41 et 6008 du journal Système et les événements 1000 et 1002 du journal Application, affiche les codes d'arrêt en hexadécimal, classe les programmes qui plantent ou ne répondent plus le plus souvent, et retourne `Unstable`, `ApplicationIssues`, `Unknown` ou `Stable` avec une ligne par constat. Ne garde que le nom et la version des programmes, jamais les chemins. En lecture seule, n'efface jamais un journal.
+- Fonction interne `Get-EventLogRecord` : événements d'un fournisseur et d'un ID depuis une date ; « aucun événement » donne un tableau vide, un journal qui ne s'ouvre pas est une erreur.
+- `examples/Get-TicketSummary.ps1` écrit une ligne `Crashes` avec le statut et les raisons.
+- Page de référence [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.fr.md).
 - Version française (`.fr.md`) de chaque document : README, architecture, les six pages de référence des commandes, exemples, guide de contribution et ce journal, avec des boutons de langue sous chaque titre et un tableau « en un coup d'œil » dans les README. L'aide dans le terminal reste en anglais.
 
 ## [1.0.0] - 2026-11-09
