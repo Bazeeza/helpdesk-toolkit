@@ -24,22 +24,22 @@
 | Élément | Contenu |
 |---|---|
 | Objectif | Transformer les premières minutes d'un billet de soutien technique en vérifications répétables, en lecture seule, dont les résultats peuvent être filtrés, exportés ou joints au billet |
-| Technologies | Windows PowerShell 5.1 et PowerShell 7, CIM, registre Windows, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
+| Technologies | Windows PowerShell 5.1 et PowerShell 7, CIM, registre Windows, journaux d'événements Windows, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
 | Niveau | Intermédiaire |
-| Contenu | Un module PowerShell de sept commandes avec leur aide dans le terminal, une page de référence par commande, des scripts d'exemple pour les billets courants, des tests Pester et des captures faites à partir de données fictives |
+| Contenu | Un module PowerShell de huit commandes avec leur aide dans le terminal, une page de référence par commande, des scripts d'exemple pour les billets courants, des tests Pester et des captures faites à partir de données fictives |
 | Statut | Stable : version 1.0.0 publiée le 2026-11-09, changements suivants dans le [journal des modifications](CHANGELOG.fr.md) |
 | Lire en premier | [Démarrage rapide](#démarrage-rapide), puis le [tableau des commandes](#commandes) |
 
 > [!NOTE]
 > **Points clés**
 >
-> - Sept commandes (les six de la version 1.0.0 et `Get-PendingReboot`, pas encore publiée dans une version) fonctionnent sous Windows PowerShell 5.1 et PowerShell 7 et renvoient des objets que l'on peut filtrer, exporter en CSV ou placer dans un rapport HTML.
+> - Huit commandes (les six de la version 1.0.0, plus `Get-PendingReboot` et `Get-CrashHistory`, pas encore publiées dans une version) fonctionnent sous Windows PowerShell 5.1 et PowerShell 7 et renvoient des objets que l'on peut filtrer, exporter en CSV ou placer dans un rapport HTML.
 > - Chaque commande ne fait que lire l'ordinateur, sauf `Clear-TempFiles` (aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport`, qui ne crée que son fichier de rapport.
 > - `Get-InstalledSoftware` lit le registre et n'interroge jamais `Win32_Product`.
 > - Chaque commande a une aide complète dans le terminal : `Get-Help <commande> -Full` et `Get-Help about_HelpdeskToolkit`.
 > - PSScriptAnalyzer et Pester tournent dans la CI et en local avec `.\Invoke-Tests.ps1`.
 
-> **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Ajoutée depuis la version 1.0.0 : `Get-PendingReboot` (Windows attend-il un redémarrage, et pourquoi). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
+> **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Ajoutées depuis la version 1.0.0 : `Get-PendingReboot` (Windows attend-il un redémarrage, et pourquoi) et `Get-CrashHistory` (redémarrages inattendus, codes d'arrêt et plantages d'applications des derniers jours, lus dans les journaux d'événements). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
 
 ---
 
@@ -63,7 +63,7 @@ flowchart LR
     PSM -->|"dot-sourcing d'abord"| PRIV["Private<br/>fonctions d'aide"]
     PSM -->|"dot-sourcing et export"| PUB["Public<br/>commandes"]
     PUB -.->|"utilisent"| PRIV
-    PUB -->|"lisent"| SRC["CIM, registre,<br/>pile réseau"]
+    PUB -->|"lisent"| SRC["CIM, registre,<br/>journaux d'événements,<br/>pile réseau"]
     PUB -->|"objets"| OUT["Console, CSV,<br/>rapport HTML"]
 
     classDef entry fill:#070d1c,stroke:#c792ea,color:#ffffff
@@ -119,6 +119,21 @@ Get-PendingReboot | Select-Object -ExpandProperty Reasons
 ```
 
 `Required` veut dire que la maintenance de Windows, Windows Update ou un changement de nom de l'ordinateur est en attente. `Possible` veut dire que seules des opérations de fichiers sont prévues au prochain démarrage, ce que beaucoup de programmes d'installation laissent derrière eux. La commande ne redémarre jamais l'ordinateur. Signaux, statuts et étapes suivantes : [docs/commands/Get-PendingReboot.fr.md](docs/commands/Get-PendingReboot.fr.md).
+
+### « Il redémarre tout seul » : Get-CrashHistory
+
+```powershell
+# Unexpected restarts, stop codes, application crashes and hangs of the last 14 days
+Get-CrashHistory
+
+# Only the reasons for the last 30 days, one line each, for the ticket
+Get-CrashHistory -Days 30 | Select-Object -ExpandProperty Reasons
+
+# The programs that crash or hang the most
+Get-CrashHistory | Select-Object -ExpandProperty TopApplications
+```
+
+`Unstable` veut dire que Windows a redémarré sans arrêt propre : un code d'arrêt non nul était un écran bleu, un code nul fait penser à une perte de courant, à un arrêt forcé ou à un gel. `ApplicationIssues` veut dire que seuls des programmes ont planté ou cessé de répondre. La commande lit les journaux Système et Application sans droits d'administrateur, ne garde que le nom et la version des programmes, et n'efface jamais un journal. Événements, statuts et étapes suivantes : [docs/commands/Get-CrashHistory.fr.md](docs/commands/Get-CrashHistory.fr.md).
 
 ### « Je n'ai pas Internet » : Test-NetworkHealth
 
@@ -215,6 +230,7 @@ Produit par [`examples/New-SampleReport.ps1`](examples/New-SampleReport.ps1) à 
 | [`Get-InstalledSoftware`](docs/commands/Get-InstalledSoftware.fr.md) | L'application est-elle installée, quelle version, depuis quand ? Lu dans le registre, jamais par `Win32_Product`, prêt pour le CSV | Non |
 | [`Get-DiskHealth`](docs/commands/Get-DiskHealth.fr.md) | Combien d'espace libre reste-t-il, et le disque signale-t-il un problème de santé ? | Non |
 | [`Get-PendingReboot`](docs/commands/Get-PendingReboot.fr.md) | Windows attend-il un redémarrage, pourquoi, et depuis quand l'ordinateur fonctionne-t-il ? | Non |
+| [`Get-CrashHistory`](docs/commands/Get-CrashHistory.fr.md) | Windows a-t-il redémarré de façon inattendue, avec quel code d'arrêt, et quels programmes plantent ou ne répondent plus ? | Non |
 | [`Clear-TempFiles`](docs/commands/Clear-TempFiles.fr.md) | Libérer de l'espace en sécurité, avec `-WhatIf` pour l'aperçu et `-Confirm` pour approuver | Oui, après une confirmation |
 | [`Export-HelpdeskReport`](docs/commands/Export-HelpdeskReport.fr.md) | Un seul fichier HTML autonome à joindre au billet, en thème sombre ou clair | Crée un fichier |
 
