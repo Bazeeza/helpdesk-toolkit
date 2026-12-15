@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Private helper `Get-RegistryKeyState`: presence of a registry key and one of its values, in the 64-bit view; a missing key is an answer, an unreadable key is an error.
 - `examples/Get-TicketSummary.ps1` writes a `Restart` line with the status and the reasons.
 - Reference page [docs/commands/Get-PendingReboot.md](docs/commands/Get-PendingReboot.md).
+- `Get-CrashHistory`: summarizes the unexpected restarts and application crashes of the last days (`-Days`, 14 by default, up to 90). Reads events 41 and 6008 of the System log and events 1000 and 1002 of the Application log, shows the stop codes in hexadecimal, ranks the programs that crash or hang the most, and returns `Unstable`, `ApplicationIssues`, `Unknown` or `Stable` with one line per finding. Keeps only program names and versions, never the paths. Read-only, never clears a log.
+- Private helper `Get-EventLogRecord`: events of one provider and one ID since a date; "no events" is an empty array, a log that cannot be opened is an error.
+- `examples/Get-TicketSummary.ps1` writes a `Crashes` line with the status and the reasons.
+- Reference page [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
 - French version (`.fr.md`) of every document: README, architecture, the six command reference pages, examples, contributing guide and this changelog, with language buttons under each title and an at-a-glance table in the READMEs. The help in the shell stays in English.
 
 ## [1.0.0] - 2026-11-09
