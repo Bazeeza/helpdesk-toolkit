@@ -91,7 +91,7 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 
 ## Commandes
 
-Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes.
+Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes, et la version 1.1.0 ajoute deux commandes sans les modifier.
 
 | Commande | Rôle | Depuis |
 |---|---|---|
@@ -100,9 +100,9 @@ Le module est construit une commande à la fois, chacune avec ses tests et sa do
 | [`Get-InstalledSoftware`](commands/Get-InstalledSoftware.fr.md) | Programmes installés lus dans les clés de désinstallation 64 bits, 32 bits et par utilisateur, objets plats prêts pour le CSV | Disponible (0.4.0) |
 | [`Get-DiskHealth`](commands/Get-DiskHealth.fr.md) | Espace libre de chaque volume par rapport à des seuils, santé signalée par chaque disque physique, un statut global et les problèmes | Disponible (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.fr.md) | Supprime les anciens fichiers temporaires avec `-WhatIf` et `-Confirm`, emplacements fixes seulement, liens jamais suivis | Disponible (0.5.0) |
-| [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.fr.md) | Un fichier HTML autonome qui regroupe les quatre diagnostics, pour le billet | Disponible (0.6.0) |
-| [`Get-PendingReboot`](commands/Get-PendingReboot.fr.md) | Quatre signaux de redémarrage en attente lus dans le registre, un statut global, les raisons et le temps de fonctionnement | Après la 1.0.0, pas encore publiée dans une version |
-| [`Get-CrashHistory`](commands/Get-CrashHistory.fr.md) | Redémarrages inattendus avec leurs codes d'arrêt, plantages et blocages d'applications lus dans les journaux Système et Application, les programmes les plus touchés et les raisons | Après la 1.0.0, pas encore publiée dans une version |
+| [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.fr.md) | Un fichier HTML autonome qui regroupe les diagnostics, pour le billet : quatre sections dans la 0.6.0, six depuis la 1.1.0 (redémarrage en attente et historique des plantages ajoutés) | Disponible (0.6.0) |
+| [`Get-PendingReboot`](commands/Get-PendingReboot.fr.md) | Quatre signaux de redémarrage en attente lus dans le registre, un statut global, les raisons et le temps de fonctionnement | Disponible (1.1.0) |
+| [`Get-CrashHistory`](commands/Get-CrashHistory.fr.md) | Redémarrages inattendus avec leurs codes d'arrêt, plantages et blocages d'applications lus dans les journaux Système et Application, les programmes les plus touchés et les raisons | Disponible (1.1.0) |
 
 `Test-NetworkHealth` suit la méthode couche par couche du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) du dépôt Technical Runbooks.
 
@@ -151,7 +151,8 @@ flowchart TB
 |---|---|
 | Injection | Chaque valeur passe par `ConvertTo-HtmlText` (`WebUtility.HtmlEncode`), les noms de classes des tableaux sont validés, et la page déclare `default-src 'none'; style-src 'unsafe-inline'` : un navigateur n'exécute donc aucun script, même si l'un d'eux s'était glissé dans la page. |
 | Caractères invalides | Les caractères de contrôle sont retirés avant l'encodage : une vraie entrée de désinstallation se terminait par un caractère NUL, invalide en HTML. |
-| Un seul vocabulaire de statut | `Pass`, `OK` et `Healthy` veulent dire la même chose dans des commandes différentes. `Get-ReportStatusLevel` les associe à quatre niveaux de couleur ; un mot inconnu n'est jamais affiché comme sain. |
+| Un seul vocabulaire de statut | `Pass`, `OK` et `Healthy` veulent dire la même chose dans des commandes différentes. `Get-ReportStatusLevel` les associe à quatre niveaux de couleur ; un mot inconnu n'est jamais affiché comme sain. Les mots de `Get-PendingReboot` et de `Get-CrashHistory` rejoignent les mêmes niveaux : `NotRequired`, `Stable` et `Clear` sont verts, `Required`, `Possible`, `ApplicationIssues`, `Pending` et `Found` orange, `Unstable` rouge. |
+| Longues listes d'événements | La section Historique des plantages affiche les 20 événements les plus récents et indique combien il y en a au total ; les nombres et les programmes les plus fréquents résument le reste. |
 | La couleur n'est pas le seul signal | Chaque badge écrit son mot : le rapport se lit donc en noir et blanc et avec un lecteur d'écran. Un test calcule le rapport de contraste WCAG de chaque couleur de statut dans les deux thèmes. |
 | Autonome | Le CSS est intégré et rien n'est chargé de l'extérieur : le fichier s'ouvre hors ligne, depuis un billet ou un courriel. |
 | Données manquantes | Une section en échec est écrite *Not collected* avec la raison, jamais omise en silence. |

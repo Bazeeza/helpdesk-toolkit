@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>A PowerShell module that turns the first minutes of a help desk ticket into repeatable, read-only checks.</b><br>
-  System report · Network health · Installed software · Disk health · HTML report for the ticket
+  System report · Network health · Installed software · Disk health · Pending restart · Crash history · HTML report for the ticket
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
   <br>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"/></a>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/markdown.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/markdown.yml?branch=main&style=flat-square&label=Markdown" alt="Markdown CI status"/></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-ffb454?style=flat-square" alt="Version 1.0.0"/></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.0-ffb454?style=flat-square" alt="Version 1.1.0"/></a>
 </p>
 
 | Item | Details |
@@ -27,19 +27,19 @@
 | Technologies | Windows PowerShell 5.1 and PowerShell 7, CIM, Windows registry, Windows event logs, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
 | Level | Intermediate |
 | Contents | A PowerShell module with eight commands and their shell help, one reference page per command, example scripts for common tickets, Pester tests and screenshots built from fictitious data |
-| Status | Stable: version 1.0.0 released on 2026-11-09, later changes in the [changelog](CHANGELOG.md) |
+| Status | Stable: version 1.1.0 released on 2026-12-16 (1.0.0 on 2026-11-09), every change in the [changelog](CHANGELOG.md) |
 | Start here | [Quick start](#quick-start), then the [commands table](#commands) |
 
 > [!NOTE]
 > **Key points**
 >
-> - Eight commands (the six of version 1.0.0, plus `Get-PendingReboot` and `Get-CrashHistory`, not released yet) run in Windows PowerShell 5.1 and PowerShell 7 and return objects that can be filtered, exported to CSV or put in an HTML report.
+> - Eight commands (the six of version 1.0.0, plus `Get-PendingReboot` and `Get-CrashHistory`, released in 1.1.0) run in Windows PowerShell 5.1 and PowerShell 7 and return objects that can be filtered, exported to CSV or put in an HTML report.
 > - Every command only reads the computer, except `Clear-TempFiles` (preview with `-WhatIf`, confirmation by default) and `Export-HelpdeskReport`, which only creates its report file.
 > - `Get-InstalledSoftware` reads the registry and never queries `Win32_Product`.
 > - Every command has a complete help page in the shell: `Get-Help <command> -Full` and `Get-Help about_HelpdeskToolkit`.
 > - PSScriptAnalyzer and Pester run in the CI and locally with `.\Invoke-Tests.ps1`.
 
-> **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Ajoutées depuis la version 1.0.0 : `Get-PendingReboot` (Windows attend-il un redémarrage, et pourquoi) et `Get-CrashHistory` (redémarrages inattendus, codes d'arrêt et plantages d'applications des derniers jours, lus dans les journaux d'événements). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
+> **En bref (français) :** module PowerShell de diagnostic pour le soutien technique, compatible avec Windows PowerShell 5.1 (le shell présent sur tous les postes Windows). **Version 1.0.0**, six commandes : `Get-SystemReport` (Windows, matériel, numéro de série, mémoire, disques, temps depuis le dernier démarrage), `Test-NetworkHealth` (diagnostic réseau couche par couche, avec la couche en panne et sa cause probable), `Get-InstalledSoftware` (logiciels lus dans le registre, jamais par `Win32_Product`), `Get-DiskHealth` (espace libre et santé des disques), `Clear-TempFiles` (la seule commande qui modifie le poste : aperçu avec `-WhatIf`, confirmation par défaut) et `Export-HelpdeskReport` (un rapport HTML autonome à joindre au billet, thème sombre ou clair). Ajoutées dans la version 1.1.0, avec leur section dans le rapport HTML : `Get-PendingReboot` (Windows attend-il un redémarrage, et pourquoi) et `Get-CrashHistory` (redémarrages inattendus, codes d'arrêt et plantages d'applications des derniers jours, lus dans les journaux d'événements). Chaque commande a une aide complète dans le terminal (`Get-Help <commande> -Full`, `Get-Help about_HelpdeskToolkit`), le dossier `examples` montre des scripts pour les billets courants, et les captures d'écran sont faites à partir de données fictives. Le code est vérifié à chaque modification : PSScriptAnalyzer et tests Pester sous PowerShell 5.1 et 7.
 
 ---
 
@@ -188,7 +188,7 @@ Clear-TempFiles
 ### Hand over the ticket: Export-HelpdeskReport
 
 ```powershell
-# System, network, disk health and installed software in one HTML file, in the current folder
+# System, network, disk health, pending restart, crash history and installed software in one HTML file, in the current folder
 Export-HelpdeskReport
 
 # On the desktop with the ticket number, then open it in the browser
@@ -205,16 +205,23 @@ One self-contained file to attach to the ticket: summary cards coloured by statu
 
 ## What the report looks like
 
-Generated by [`examples/New-SampleReport.ps1`](examples/New-SampleReport.ps1) from **fictitious results** (computer `PC-EXAMPLE01`, documentation addresses `192.0.2.x`), never from a real computer. The gateway ignores ping while traffic goes through, and drive C: is under the 15 % threshold, so the page shows each status colour.
+Generated by [`examples/New-SampleReport.ps1`](examples/New-SampleReport.ps1) from **fictitious results** (computer `PC-EXAMPLE01`, documentation addresses `192.0.2.x`), never from a real computer. The gateway ignores ping while traffic goes through, and drive C: is under the 15 % threshold, so the page shows each status colour. Windows Update is waiting for a restart, and an example program crashed three times and hung once in the last 14 days.
 
 | Dark theme | Light theme |
 |---|---|
-| ![Report summary in the dark theme: header, four summary cards and the System section](docs/images/report-dark.png) | ![Report summary in the light theme: header, four summary cards and the System section](docs/images/report-light.png) |
+| ![Report summary in the dark theme: header, six summary cards and the System section](docs/images/report-dark.png) | ![Report summary in the light theme: header, six summary cards and the System section](docs/images/report-light.png) |
 
 <details>
 <summary>Disk health and installed software sections</summary>
 
 ![Disk health section with one warning, physical disks and the installed software table, dark theme](docs/images/report-disk-dark.png)
+
+</details>
+
+<details>
+<summary>Pending restart and crash history sections</summary>
+
+![Pending restart section with Windows Update waiting, and crash history section with the checks, the most frequent program and the recent events, dark theme](docs/images/report-crashes-dark.png)
 
 </details>
 

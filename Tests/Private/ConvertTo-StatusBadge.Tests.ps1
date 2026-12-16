@@ -26,6 +26,15 @@ Describe 'Get-ReportStatusLevel' {
         @{ Status = 'Skipped'; Level = 'muted' }
         @{ Status = 'Not collected'; Level = 'muted' }
         @{ Status = 'pass'; Level = 'ok' }
+        @{ Status = 'Clear'; Level = 'ok' }
+        @{ Status = 'NotRequired'; Level = 'ok' }
+        @{ Status = 'Stable'; Level = 'ok' }
+        @{ Status = 'Pending'; Level = 'warn' }
+        @{ Status = 'Found'; Level = 'warn' }
+        @{ Status = 'Possible'; Level = 'warn' }
+        @{ Status = 'Required'; Level = 'warn' }
+        @{ Status = 'ApplicationIssues'; Level = 'warn' }
+        @{ Status = 'Unstable'; Level = 'crit' }
     ) {
         InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Status = $Status; Level = $Level } {
             param($Status, $Level)

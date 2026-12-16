@@ -104,7 +104,12 @@ Get-PendingReboot | Select-Object -ExpandProperty Checks
 
 # At the start of an installation script
 if ((Get-PendingReboot).RebootRequired) { 'Restart before installing' }
+
+# The same result as a section of the HTML report for the ticket
+Export-HelpdeskReport -Section Restart
 ```
+
+The section of [`Export-HelpdeskReport`](Export-HelpdeskReport.md) shows the reasons, the four signals and the uptime, with an orange card for `Required` and `Possible`.
 
 ## What to do with the result
 

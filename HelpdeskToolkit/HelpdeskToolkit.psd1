@@ -3,12 +3,12 @@
     RootModule           = 'HelpdeskToolkit.psm1'
 
     # Semantic versioning: MAJOR.MINOR.PATCH (see CHANGELOG.md)
-    ModuleVersion        = '1.0.0'
+    ModuleVersion        = '1.1.0'
 
     GUID                 = '5b72467c-151e-46b5-83b9-469abcf3586b'
     Author               = 'bazeeza'
     Copyright            = '(c) 2026 bazeeza. Released under the MIT License.'
-    Description          = 'Read-only help desk diagnostics for Windows workstations: system report, network health, installed software and disk health, with a self-contained HTML report.'
+    Description          = 'Read-only help desk diagnostics for Windows workstations: system report, network health, installed software, disk health, pending restart and crash history, with a self-contained HTML report.'
 
     # Windows PowerShell 5.1 is the shell available on every supported
     # Windows 10 and Windows 11 workstation, so it is the minimum version

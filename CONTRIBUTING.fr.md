@@ -44,6 +44,16 @@ Exécutez-le au moins une fois dans **Windows PowerShell 5.1** (`powershell.exe`
 
 `Tests/Module.Tests.ps1` vérifie ensuite automatiquement la nouvelle commande : verbe approuvé, fonction avancée, encodage du fichier et page d'aide complète.
 
+## Ajouter une section au rapport HTML
+
+Une commande de diagnostic peut aussi devenir une section d'`Export-HelpdeskReport`. La version 1.1.0 a ajouté `Restart` et `Crashes` de cette façon :
+
+1. Dans `HelpdeskToolkit/Private/ConvertTo-ReportHtml.ps1`, ajoutez le nom de la section au `ValidateSet` de `-Section`, un paramètre pour le résultat, un titre dans `$titles` (sa position y donne l'ordre de la page), et une branche qui construit le statut, la carte et le corps.
+2. Dans `HelpdeskToolkit/Public/Export-HelpdeskReport.ps1`, ajoutez le nom au `ValidateSet`, à la valeur par défaut de `-Section` et à `$order`, appelez la commande avec `-ErrorAction Stop`, et passez son résultat à `ConvertTo-ReportHtml`.
+3. Si la commande utilise de nouveaux mots de statut, associez-les dans `HelpdeskToolkit/Private/Get-ReportStatusLevel.ps1`. Un mot non associé s'affiche en gris, jamais en vert.
+4. Testez la section avec des résultats fictifs dans `Tests/Private/ConvertTo-ReportHtml.Tests.ps1`, et simulez la commande dans `Tests/Public/Export-HelpdeskReport.Tests.ps1` : sinon, les tests du rapport liraient le poste sur lequel ils tournent.
+5. Ajoutez des résultats fictifs à `examples/New-SampleReport.ps1`, puis mettez à jour les captures de `docs/images` à partir de cet exemple seulement.
+
 ## Contenu d'une page d'aide complète
 
 `Get-Help <command> -Full` est la première documentation que lit un technicien, souvent sur un poste sans navigateur. Les tests exigent :

@@ -44,6 +44,16 @@ Run it in **Windows PowerShell 5.1** (`powershell.exe`) at least once: it is the
 
 `Tests/Module.Tests.ps1` then checks the new command automatically: approved verb, advanced function, file encoding, and a complete help page.
 
+## Adding a section to the HTML report
+
+A diagnostic command can also become a section of `Export-HelpdeskReport`. Version 1.1.0 added `Restart` and `Crashes` this way:
+
+1. In `HelpdeskToolkit/Private/ConvertTo-ReportHtml.ps1`, add the section name to the `ValidateSet` of `-Section`, a parameter for the result, a title in `$titles` (its position there is the order of the page), and a branch that builds the status, the card and the body.
+2. In `HelpdeskToolkit/Public/Export-HelpdeskReport.ps1`, add the name to the `ValidateSet`, to the default value of `-Section` and to `$order`, call the command with `-ErrorAction Stop`, and pass its result to `ConvertTo-ReportHtml`.
+3. If the command uses new status words, map them in `HelpdeskToolkit/Private/Get-ReportStatusLevel.ps1`. A word that is not mapped is shown in grey, never in green.
+4. Test the section with fictitious results in `Tests/Private/ConvertTo-ReportHtml.Tests.ps1`, and mock the command in `Tests/Public/Export-HelpdeskReport.Tests.ps1`: otherwise the tests of the report would read the computer they run on.
+5. Add fictitious results to `examples/New-SampleReport.ps1`, then update the screenshots in `docs/images` from that sample only.
+
 ## What a complete help page contains
 
 `Get-Help <command> -Full` is the first documentation a technician reads, often on a computer without a browser. The tests require:

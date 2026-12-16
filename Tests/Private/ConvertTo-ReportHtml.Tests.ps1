@@ -85,6 +85,52 @@ BeforeAll {
         [pscustomobject]@{ Name = $Name; Version = '1.0'; Publisher = 'Example Publisher'; InstallDate = [datetime]::new(2026, 1, 15); Scope = 'Machine'; Architecture = '64-bit' }
     }
 
+    function New-FakePendingReboot {
+        param([string]$Status = 'NotRequired', [string[]]$Reasons = @())
+        $checkStatus = 'Clear'
+        if ($Status -eq 'Required') { $checkStatus = 'Pending' }
+        [pscustomobject]@{
+            Status       = $Status
+            Reasons      = $Reasons
+            LastBootTime = [datetime]::new(2026, 11, 1, 8, 0, 0)
+            UptimeText   = '7d 2h 15m'
+            Checks       = @(
+                [pscustomobject]@{ Name = 'ComponentServicing'; Status = 'Clear'; Detail = 'Nothing pending' }
+                [pscustomobject]@{ Name = 'WindowsUpdate'; Status = $checkStatus; Detail = 'Windows Update is waiting for a restart' }
+            )
+        }
+    }
+
+    function New-FakeCrashHistory {
+        param([string]$Status = 'Stable', [string[]]$Reasons = @(), [int]$EventCount = 0)
+        $events = @(
+            for ($i = 0; $i -lt $EventCount; $i++) {
+                [pscustomobject]@{
+                    TimeCreated = [datetime]::new(2026, 11, 7, 12, 0, 0).AddHours(-$i)
+                    Category    = 'ApplicationCrash'
+                    EventId     = 1000
+                    Application = 'editor.exe'
+                    Detail      = 'Stopped working'
+                }
+            }
+        )
+        $applications = @()
+        if ($EventCount -gt 0) {
+            $applications = @([pscustomobject]@{ Application = 'editor.exe'; Crashes = $EventCount; Hangs = 0; Total = $EventCount; LastSeen = [datetime]::new(2026, 11, 7, 12, 0, 0) })
+        }
+        [pscustomobject]@{
+            Days            = 14
+            Status          = $Status
+            Reasons         = $Reasons
+            TopApplications = $applications
+            Events          = $events
+            Checks          = @(
+                [pscustomobject]@{ Name = 'UnexpectedRestart'; Status = 'Clear'; Count = 0; Detail = 'No event' }
+                [pscustomobject]@{ Name = 'ApplicationCrash'; Status = $(if ($EventCount) { 'Found' } else { 'Clear' }); Count = $EventCount; Detail = 'Application Error 1000' }
+            )
+        }
+    }
+
     $all = @('System', 'Network', 'Disk', 'Software')
 }
 
@@ -205,6 +251,86 @@ Describe 'ConvertTo-ReportHtml' {
             $html | Should -Match '<div class="callout callout-warn"><strong>Issues</strong><ul class="issues"><li>C: 41.2 GB free'
             $html | Should -Match '<li>Disk 1 \(&lt;Example&gt;\): health Warning</li>'
             $html | Should -Match '<div class="card-value">2 issues</div>'
+        }
+    }
+
+    Context 'Pending restart and crash history' {
+        It 'places the two sections after the disk and before the software' {
+            $parameters = @{
+                Disk     = New-FakeDiskHealth
+                Restart  = New-FakePendingReboot
+                Crashes  = New-FakeCrashHistory
+                Software = @(New-FakeSoftware -Name 'Example Editor')
+            }
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters $parameters {
+                param($Disk, $Restart, $Crashes, $Software)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Software', 'Crashes', 'Restart', 'Disk' -DiskHealth $Disk -PendingReboot $Restart -CrashHistory $Crashes -InstalledSoftware $Software
+            }
+            $positions = foreach ($id in 'disk', 'restart', 'crashes', 'software') { $html.IndexOf(('<section id="{0}"' -f $id)) }
+            $positions | Should -Not -Contain -1
+            ($positions -join ',') | Should -Be (($positions | Sort-Object) -join ',')
+            $html | Should -Match '<a href="#restart">Pending restart</a>'
+            $html | Should -Match '<a href="#crashes">Crash history</a>'
+        }
+
+        It 'shows a computer with nothing pending and no crash in green' {
+            $parameters = @{ Restart = (New-FakePendingReboot); Crashes = (New-FakeCrashHistory) }
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters $parameters {
+                param($Restart, $Crashes)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Restart', 'Crashes' -PendingReboot $Restart -CrashHistory $Crashes
+            }
+            $html | Should -Match '<h2 id="restart-title">Pending restart <span class="badge badge-ok">NotRequired</span></h2>'
+            $html | Should -Match '<p class="callout callout-ok">No restart pending.</p>'
+            $html | Should -Match '<div class="card-value">No restart pending</div><div class="card-detail">Up 7d 2h 15m</div>'
+            $html | Should -Match '<td>Last boot</td><td>2026-11-01 08:00</td>'
+            $html | Should -Match '<h2 id="crashes-title">Crash history <span class="badge badge-ok">Stable</span></h2>'
+            $html | Should -Match 'No unexpected restart and no application crash in the last 14 days.'
+            $html | Should -Match '<p class="empty">No program crashed or hung.</p>'
+            $html | Should -Match '<div class="card-detail">Last 14 days</div>'
+        }
+
+        It 'lists the reasons of a required restart as a warning, encoded' {
+            $restart = New-FakePendingReboot -Status 'Required' -Reasons @('Windows Update is waiting for a restart', 'Computer name change from <OLD> to NEW')
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Restart = $restart } {
+                param($Restart)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Restart' -PendingReboot $Restart
+            }
+            $html | Should -Match '<div class="card card-warn">'
+            $html | Should -Match '<div class="callout callout-warn"><strong>Reasons</strong><ul class="issues"><li>Windows Update is waiting for a restart</li>'
+            $html | Should -Match '<li>Computer name change from &lt;OLD&gt; to NEW</li>'
+            $html | Should -Match '<td>WindowsUpdate</td><td><span class="badge badge-warn">Pending</span></td>'
+            $html | Should -Not -Match '<OLD>'
+        }
+
+        It 'explains that file operations alone do not prove a restart is needed' {
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Restart = (New-FakePendingReboot -Status 'Possible' -Reasons '2 file operation(s) planned for the next start') } {
+                param($Restart)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Restart' -PendingReboot $Restart
+            }
+            $html | Should -Match '<div class="card-value">Restart possible</div>'
+            $html | Should -Match 'a restart is advised but not proven necessary'
+        }
+
+        It 'shows unexpected restarts as critical' {
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Crashes = (New-FakeCrashHistory -Status 'Unstable' -Reasons '2 unexpected restart(s) (Kernel-Power 41), last on 2026-11-07 09:12') } {
+                param($Crashes)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Crashes' -CrashHistory $Crashes
+            }
+            $html | Should -Match '<div class="card card-crit">'
+            $html | Should -Match '<div class="card-value">Unexpected restarts</div>'
+            $html | Should -Match '<div class="callout callout-crit"><strong>Findings</strong><ul class="issues"><li>2 unexpected restart\(s\)'
+        }
+
+        It 'ranks the crashing programs and keeps only the 20 newest events' {
+            $html = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Crashes = (New-FakeCrashHistory -Status 'ApplicationIssues' -Reasons '25 application crash(es)' -EventCount 25) } {
+                param($Crashes)
+                ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Crashes' -CrashHistory $Crashes
+            }
+            $html | Should -Match '<div class="card card-warn">'
+            $html | Should -Match '<td>editor.exe</td><td>25</td><td>0</td><td>25</td><td>2026-11-07 12:00</td>'
+            $html | Should -Match '<td>ApplicationCrash</td><td><span class="badge badge-warn">Found</span></td><td>25</td>'
+            ([regex]::Matches($html, '<td>Stopped working</td>')).Count | Should -Be 20
+            $html | Should -Match 'The 20 newest of 25 events are shown.'
         }
     }
 

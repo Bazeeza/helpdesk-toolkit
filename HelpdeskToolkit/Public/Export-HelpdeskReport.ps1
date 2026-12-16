@@ -11,6 +11,9 @@ function Export-HelpdeskReport {
           System     Get-SystemReport       Windows, hardware, memory, disks, uptime
           Network    Test-NetworkHealth     the six steps, from the link to the TCP port
           Disk       Get-DiskHealth         free space, drive health, issues
+          Restart    Get-PendingReboot      restart waiting, reasons, uptime
+          Crashes    Get-CrashHistory       unexpected restarts and crashed
+                                            programs of the last 14 days
           Software   Get-InstalledSoftware  programs as in Programs and Features
 
         The page has a summary card per section, coloured by status, then
@@ -40,8 +43,8 @@ function Export-HelpdeskReport {
         current folder.
 
     .PARAMETER Section
-        Sections to include: System, Network, Disk and Software. All four by
-        default. They always appear in that order.
+        Sections to include: System, Network, Disk, Restart, Crashes and
+        Software. All six by default. They always appear in that order.
 
     .PARAMETER TicketNumber
         Ticket number shown in the header and the page title, for example
@@ -56,7 +59,7 @@ function Export-HelpdeskReport {
     .EXAMPLE
         Export-HelpdeskReport
 
-        Writes a report with the four sections in the current folder.
+        Writes a report with the six sections in the current folder.
 
     .EXAMPLE
         Export-HelpdeskReport -Path "$env:USERPROFILE\Desktop" -TicketNumber 'INC-0042' -PassThru | Invoke-Item
@@ -69,6 +72,12 @@ function Export-HelpdeskReport {
 
         Only the network and disk sections, for a "slow and disconnected"
         ticket.
+
+    .EXAMPLE
+        Export-HelpdeskReport -Section Restart, Crashes -TicketNumber 'INC-0043'
+
+        Only the pending restart and the crash history, for a "it restarts
+        by itself" or "it keeps freezing" ticket.
 
     .EXAMPLE
         Export-HelpdeskReport -WhatIf
@@ -103,6 +112,12 @@ function Export-HelpdeskReport {
         Get-DiskHealth
 
     .LINK
+        Get-PendingReboot
+
+    .LINK
+        Get-CrashHistory
+
+    .LINK
         Get-InstalledSoftware
     #>
     [CmdletBinding(SupportsShouldProcess = $true)]
@@ -113,8 +128,8 @@ function Export-HelpdeskReport {
         [string]$Path,
 
         [ValidateNotNullOrEmpty()]
-        [ValidateSet('System', 'Network', 'Disk', 'Software')]
-        [string[]]$Section = @('System', 'Network', 'Disk', 'Software'),
+        [ValidateSet('System', 'Network', 'Disk', 'Restart', 'Crashes', 'Software')]
+        [string[]]$Section = @('System', 'Network', 'Disk', 'Restart', 'Crashes', 'Software'),
 
         [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._#-]{0,39}$')]
         [string]$TicketNumber,
@@ -170,7 +185,7 @@ function Export-HelpdeskReport {
     }
 
     # --- Collect each section; one failure does not stop the others -------------------------
-    $order = @(@('System', 'Network', 'Disk', 'Software') | Where-Object { $_ -in $Section })
+    $order = @(@('System', 'Network', 'Disk', 'Restart', 'Crashes', 'Software') | Where-Object { $_ -in $Section })
     $results = @{}
     $sectionErrors = @{}
     $done = 0
@@ -183,6 +198,9 @@ function Export-HelpdeskReport {
                 'Network' { $results.Network = Test-NetworkHealth -ErrorAction Stop }
                 # Its warnings are already listed in the Issues of the result
                 'Disk' { $results.Disk = Get-DiskHealth -ErrorAction Stop -WarningAction SilentlyContinue }
+                # A missing uptime is shown as "Not reported" in the section
+                'Restart' { $results.Restart = Get-PendingReboot -ErrorAction Stop -WarningAction SilentlyContinue }
+                'Crashes' { $results.Crashes = Get-CrashHistory -ErrorAction Stop }
                 'Software' { $results.Software = @(Get-InstalledSoftware -ErrorAction Stop) }
             }
         }
@@ -207,6 +225,8 @@ function Export-HelpdeskReport {
         SystemReport  = $results['System']
         NetworkHealth = $results['Network']
         DiskHealth    = $results['Disk']
+        PendingReboot = $results['Restart']
+        CrashHistory  = $results['Crashes']
         SectionError  = $sectionErrors
         GeneratedAt   = $generatedAt
         ModuleVersion = $moduleVersion

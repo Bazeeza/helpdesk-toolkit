@@ -111,7 +111,12 @@ Get-CrashHistory | Select-Object -ExpandProperty Events | Format-Table
 
 # The programs that crash or hang the most
 Get-CrashHistory | Select-Object -ExpandProperty TopApplications
+
+# The same result as a section of the HTML report for the ticket
+Export-HelpdeskReport -Section Crashes
 ```
+
+La section d'[`Export-HelpdeskReport`](Export-HelpdeskReport.fr.md) couvre les 14 derniers jours : constats, les quatre vérifications, les programmes les plus fréquents et les 20 événements les plus récents, avec une carte rouge pour `Unstable` et une carte orange pour `ApplicationIssues`.
 
 ## Que faire du résultat
 
