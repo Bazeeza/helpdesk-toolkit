@@ -1,6 +1,6 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.2.0' }
 <#
-    The four diagnostic commands are mocked with fictitious results: the
+    The six diagnostic commands are mocked with fictitious results: the
     tests never read the computer they run on. Reports are written in
     Pester's TestDrive only, a temporary folder removed after the tests.
 #>
@@ -28,25 +28,42 @@ Describe 'Export-HelpdeskReport' {
         Mock -CommandName 'Get-DiskHealth' -ModuleName 'HelpdeskToolkit' -MockWith {
             [pscustomobject]@{ Status = 'OK'; Issues = @(); Volumes = @(); PhysicalDisks = @(); WarningPercent = 15; CriticalPercent = 5 }
         }
+        Mock -CommandName 'Get-PendingReboot' -ModuleName 'HelpdeskToolkit' -MockWith {
+            [pscustomobject]@{ Status = 'Required'; Reasons = @('Windows Update is waiting for a restart'); UptimeText = '1d 2h 3m'; Checks = @() }
+        }
+        Mock -CommandName 'Get-CrashHistory' -ModuleName 'HelpdeskToolkit' -MockWith {
+            [pscustomobject]@{ Days = 14; Status = 'Stable'; Reasons = @(); TopApplications = @(); Events = @(); Checks = @() }
+        }
         Mock -CommandName 'Get-InstalledSoftware' -ModuleName 'HelpdeskToolkit' -MockWith {
             [pscustomobject]@{ Name = 'Example <Editor>'; Version = '1.0'; Publisher = 'Example Publisher' }
         }
     }
 
     Context 'Writing the report' {
-        It 'writes one HTML file with the four sections and returns it with PassThru' {
+        It 'writes one HTML file with the six sections and returns it with PassThru' {
             $file = Export-HelpdeskReport -Path 'TestDrive:\report.html' -PassThru
             $file | Should -BeOfType [System.IO.FileInfo]
             $file.FullName | Should -Be (Join-Path -Path $TestDrive -ChildPath 'report.html')
 
             $html = Get-Content -LiteralPath $file.FullName -Raw
-            foreach ($id in 'system', 'network', 'disk', 'software') {
+            foreach ($id in 'system', 'network', 'disk', 'restart', 'crashes', 'software') {
                 $html | Should -Match ('<section id="{0}"' -f $id)
             }
             Should -Invoke -CommandName 'Get-SystemReport' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
             Should -Invoke -CommandName 'Test-NetworkHealth' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
             Should -Invoke -CommandName 'Get-DiskHealth' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
+            Should -Invoke -CommandName 'Get-PendingReboot' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
+            Should -Invoke -CommandName 'Get-CrashHistory' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
             Should -Invoke -CommandName 'Get-InstalledSoftware' -ModuleName 'HelpdeskToolkit' -Times 1 -Exactly
+        }
+
+        It 'shows the result of the restart and crash checks' {
+            Export-HelpdeskReport -Path 'TestDrive:\restart.html' -Section 'Restart', 'Crashes'
+            $html = Get-Content -LiteralPath (Join-Path -Path $TestDrive -ChildPath 'restart.html') -Raw
+            $html | Should -Match '<div class="card-value">Restart required</div>'
+            $html | Should -Match '<li>Windows Update is waiting for a restart</li>'
+            $html | Should -Match '<span class="badge badge-ok">Stable</span>'
+            Should -Invoke -CommandName 'Get-SystemReport' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
         }
 
         It 'returns nothing without PassThru' {
@@ -169,6 +186,8 @@ Describe 'Export-HelpdeskReport' {
             Should -Invoke -CommandName 'Get-SystemReport' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
             Should -Invoke -CommandName 'Test-NetworkHealth' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
             Should -Invoke -CommandName 'Get-DiskHealth' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
+            Should -Invoke -CommandName 'Get-PendingReboot' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
+            Should -Invoke -CommandName 'Get-CrashHistory' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
             Should -Invoke -CommandName 'Get-InstalledSoftware' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
         }
     }
