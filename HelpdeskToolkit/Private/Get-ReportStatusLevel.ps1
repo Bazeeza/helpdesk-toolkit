@@ -10,10 +10,16 @@ function Get-ReportStatusLevel {
         volume, Healthy for a drive). The report shows them with one colour
         per level, so a technician reads the page by colour first:
 
-          ok      OK, Pass, Healthy
-          warn    Warning
-          crit    Critical, Fail, Unhealthy
+          ok      OK, Pass, Healthy, Clear, NotRequired, Stable
+          warn    Warning, Pending, Found, Possible, Required,
+                  ApplicationIssues
+          crit    Critical, Fail, Unhealthy, Unstable
           muted   Unknown, Skipped, Not collected, empty or any other word
+
+        A pending restart (Required) is a warning, not a failure: it calls
+        for an action, but nothing is broken. Unexpected restarts of the
+        whole computer (Unstable) are critical; crashes of single programs
+        (ApplicationIssues) are a warning.
 
         The comparison ignores case. An unknown word is never shown as
         healthy.
@@ -35,9 +41,9 @@ function Get-ReportStatusLevel {
     )
 
     switch -Regex ($Status) {
-        '^\s*(OK|Pass|Healthy)\s*$' { return 'ok' }
-        '^\s*Warning\s*$' { return 'warn' }
-        '^\s*(Critical|Fail|Unhealthy)\s*$' { return 'crit' }
+        '^\s*(OK|Pass|Healthy|Clear|NotRequired|Stable)\s*$' { return 'ok' }
+        '^\s*(Warning|Pending|Found|Possible|Required|ApplicationIssues)\s*$' { return 'warn' }
+        '^\s*(Critical|Fail|Unhealthy|Unstable)\s*$' { return 'crit' }
     }
     'muted'
 }
