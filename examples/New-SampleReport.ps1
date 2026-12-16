@@ -16,6 +16,9 @@
       network    documentation addresses 192.0.2.0/24 (RFC 5737) and the
                  documentation MAC block 00-00-5E-00-53-xx (RFC 7042)
       disk       a system volume under the warning threshold
+      restart    Windows Update waiting for a restart
+      crashes    one example program that crashed three times and hung
+                 once in the last 14 days
       software   six programs with example names
 
     The gateway does not answer ping while the rest of the network works,
@@ -132,6 +135,48 @@ $disk = [pscustomobject]@{
     CriticalPercent = 5
 }
 
+$restart = [pscustomobject]@{
+    Status       = 'Required'
+    Reasons      = @('Windows Update is waiting for a restart')
+    LastBootTime = $system.LastBootTime
+    UptimeText   = $system.UptimeText
+    Checks       = @(
+        [pscustomobject]@{ Name = 'ComponentServicing'; Status = 'Clear'; Detail = 'Nothing pending' }
+        [pscustomobject]@{ Name = 'WindowsUpdate'; Status = 'Pending'; Detail = 'Windows Update is waiting for a restart' }
+        [pscustomobject]@{ Name = 'ComputerRename'; Status = 'Clear'; Detail = 'Nothing pending' }
+        [pscustomobject]@{ Name = 'FileOperations'; Status = 'Clear'; Detail = 'Nothing pending' }
+    )
+}
+
+function ConvertTo-SampleEvent {
+    param([datetime]$Time, [string]$Category, [int]$EventId, [string]$Detail)
+    [pscustomobject]@{ TimeCreated = $Time; Category = $Category; EventId = $EventId; Application = 'ExamplePdfReader.exe'; Version = '24.3.0'; Detail = $Detail }
+}
+
+$crashEvents = @(
+    ConvertTo-SampleEvent -Time ([datetime]::new(2026, 11, 8, 11, 42, 0)) -Category 'ApplicationCrash' -EventId 1000 -Detail 'Stopped working, faulting module example_render.dll, exception code 0xc0000005'
+    ConvertTo-SampleEvent -Time ([datetime]::new(2026, 11, 7, 16, 10, 0)) -Category 'ApplicationHang' -EventId 1002 -Detail 'Stopped responding and was closed'
+    ConvertTo-SampleEvent -Time ([datetime]::new(2026, 11, 6, 9, 25, 0)) -Category 'ApplicationCrash' -EventId 1000 -Detail 'Stopped working, faulting module example_render.dll, exception code 0xc0000005'
+    ConvertTo-SampleEvent -Time ([datetime]::new(2026, 11, 3, 14, 3, 0)) -Category 'ApplicationCrash' -EventId 1000 -Detail 'Stopped working, faulting module example_render.dll, exception code 0xc0000005'
+)
+
+$crashes = [pscustomobject]@{
+    Days            = 14
+    Status          = 'ApplicationIssues'
+    Reasons         = @(
+        '3 application crash(es) (Application Error 1000), last on 2026-11-08 11:42; most frequent: ExamplePdfReader.exe (3)'
+        '1 application hang(s) (Application Hang 1002), last on 2026-11-07 16:10; most frequent: ExamplePdfReader.exe (1)'
+    )
+    TopApplications = @([pscustomobject]@{ Application = 'ExamplePdfReader.exe'; Crashes = 3; Hangs = 1; Total = 4; LastSeen = $crashEvents[0].TimeCreated })
+    Events          = $crashEvents
+    Checks          = @(
+        [pscustomobject]@{ Name = 'UnexpectedRestart'; Status = 'Clear'; Count = 0; Detail = 'No event' }
+        [pscustomobject]@{ Name = 'UnexpectedShutdown'; Status = 'Clear'; Count = 0; Detail = 'No event' }
+        [pscustomobject]@{ Name = 'ApplicationCrash'; Status = 'Found'; Count = 3; Detail = '3 event(s) Application Error 1000 in the Application log' }
+        [pscustomobject]@{ Name = 'ApplicationHang'; Status = 'Found'; Count = 1; Detail = '1 event(s) Application Hang 1002 in the Application log' }
+    )
+}
+
 function ConvertTo-SampleProgram {
     param([string]$Name, [string]$Version, [string]$Publisher, [datetime]$InstallDate, [string]$Scope = 'Machine', [string]$Architecture = '64-bit')
     [pscustomobject]@{ Name = $Name; Version = $Version; Publisher = $Publisher; InstallDate = $InstallDate; Scope = $Scope; Architecture = $Architecture }
@@ -148,10 +193,12 @@ $software = @(
 
 $parameters = @{
     ComputerName      = $system.ComputerName
-    Section           = @('System', 'Network', 'Disk', 'Software')
+    Section           = @('System', 'Network', 'Disk', 'Restart', 'Crashes', 'Software')
     SystemReport      = $system
     NetworkHealth     = $network
     DiskHealth        = $disk
+    PendingReboot     = $restart
+    CrashHistory      = $crashes
     InstalledSoftware = $software
     TicketNumber      = 'INC-0042'
     GeneratedAt       = [datetime]::new(2026, 11, 8, 14, 5, 0)
