@@ -14,7 +14,8 @@ function ConvertTo-ReportHtml {
           header     computer name, ticket number, date and time, module version
           contents   links to the sections
           cards      one summary card per section, coloured by status
-          sections   System, Network, Disk health, Installed software
+          sections   System, Network, Disk health, Pending restart,
+                     Crash history, Installed software
           footer     what the report is and what it contains
 
         A section that was asked for but could not be collected is still
@@ -30,8 +31,8 @@ function ConvertTo-ReportHtml {
         Name of the computer, shown in the header and the page title.
 
     .PARAMETER Section
-        Sections to write: System, Network, Disk, Software. They are always
-        written in that order.
+        Sections to write: System, Network, Disk, Restart, Crashes, Software.
+        They are always written in that order.
 
     .PARAMETER SystemReport
         Result of Get-SystemReport.
@@ -41,6 +42,13 @@ function ConvertTo-ReportHtml {
 
     .PARAMETER DiskHealth
         Result of Get-DiskHealth.
+
+    .PARAMETER PendingReboot
+        Result of Get-PendingReboot.
+
+    .PARAMETER CrashHistory
+        Result of Get-CrashHistory. The section lists the 20 newest events;
+        the object keeps all of them.
 
     .PARAMETER InstalledSoftware
         Results of Get-InstalledSoftware. An empty list means that the
@@ -69,7 +77,7 @@ function ConvertTo-ReportHtml {
         [string]$ComputerName,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet('System', 'Network', 'Disk', 'Software')]
+        [ValidateSet('System', 'Network', 'Disk', 'Restart', 'Crashes', 'Software')]
         [string[]]$Section,
 
         [object]$SystemReport,
@@ -77,6 +85,10 @@ function ConvertTo-ReportHtml {
         [object]$NetworkHealth,
 
         [object]$DiskHealth,
+
+        [object]$PendingReboot,
+
+        [object]$CrashHistory,
 
         [AllowNull()]
         [AllowEmptyCollection()]
@@ -123,11 +135,24 @@ function ConvertTo-ReportHtml {
         $null
     }
 
+    # Callout with one encoded line per reason, or a green line when there is none
+    function ConvertTo-ReasonCallout {
+        param([object[]]$Reason, [string]$Status, [string]$Title, [string]$NoneText)
+        $lines = @($Reason | Where-Object { $_ })
+        if ($lines.Count -eq 0) {
+            return '<p class="callout callout-ok">{0}</p>' -f (ConvertTo-HtmlText -Value $NoneText)
+        }
+        $items = foreach ($line in $lines) { '<li>{0}</li>' -f (ConvertTo-HtmlText -Value $line) }
+        '<div class="callout callout-{0}"><strong>{1}</strong><ul class="issues">{2}</ul></div>' -f (Get-ReportStatusLevel -Status $Status), $Title, ($items -join '')
+    }
+
     # --- What each section shows ------------------------------------------------------------
     $titles = [ordered]@{
         System   = 'System'
         Network  = 'Network'
         Disk     = 'Disk health'
+        Restart  = 'Pending restart'
+        Crashes  = 'Crash history'
         Software = 'Installed software'
     }
     $order = @($titles.Keys | Where-Object { $_ -in $Section })
@@ -139,6 +164,8 @@ function ConvertTo-ReportHtml {
             'System' { $SystemReport }
             'Network' { $NetworkHealth }
             'Disk' { $DiskHealth }
+            'Restart' { $PendingReboot }
+            'Crashes' { $CrashHistory }
             'Software' { if ($softwareCollected) { , $InstalledSoftware } }
         }
 
@@ -297,6 +324,86 @@ function ConvertTo-ReportHtml {
                     Detail = '{0} volume(s), {1} physical disk(s)' -f $volumes.Count, $physical.Count
                     Body   = $body
                 }
+            }
+
+            'Restart' {
+                $status = Get-Field $data 'Status'
+                $facts = [ordered]@{
+                    'Last boot' = Format-Date (Get-Field $data 'LastBootTime')
+                    'Uptime'    = Get-Field $data 'UptimeText'
+                }
+                $body = @(
+                    ConvertTo-ReasonCallout -Reason @(Get-Field $data 'Reasons') -Status $status -Title 'Reasons' -NoneText 'No restart pending.'
+                    '<h3>Signals</h3>'
+                    ConvertTo-ReportTable -InputObject @(Get-Field $data 'Checks') -Property 'Name', 'Status', 'Detail' -Header 'Signal', 'Status', 'Detail' `
+                        -StatusProperty 'Status' -EmptyText 'No signal reported.'
+                    '<h3>Since the last start</h3>'
+                    ConvertTo-FactTable $facts
+                ) -join "`n"
+                if ($status -eq 'Possible') {
+                    $body += "`n" + '<p class="note">Only file operations are planned: any installer can leave one, so a restart is advised but not proven necessary.</p>'
+                }
+
+                $value = switch ($status) {
+                    'Required' { 'Restart required' }
+                    'Possible' { 'Restart possible' }
+                    'NotRequired' { 'No restart pending' }
+                    default { 'Not fully checked' }
+                }
+                $detail = 'Uptime not reported'
+                if (Get-Field $data 'UptimeText') {
+                    $detail = 'Up {0}' -f (Get-Field $data 'UptimeText')
+                }
+                $parts[$name] = @{ Status = $status; Value = $value; Detail = $detail; Body = $body }
+            }
+
+            'Crashes' {
+                $status = Get-Field $data 'Status'
+                $days = Get-Field $data 'Days'
+                $applications = foreach ($application in @(Get-Field $data 'TopApplications' | Where-Object { $_ })) {
+                    [pscustomobject]@{
+                        Application = Get-Field $application 'Application'
+                        Crashes     = Get-Field $application 'Crashes'
+                        Hangs       = Get-Field $application 'Hangs'
+                        Total       = Get-Field $application 'Total'
+                        LastSeen    = Format-Date (Get-Field $application 'LastSeen')
+                    }
+                }
+                # The newest events are enough for the ticket; the object keeps them all
+                $allEvents = @(Get-Field $data 'Events' | Where-Object { $_ })
+                $events = foreach ($record in @($allEvents | Select-Object -First 20)) {
+                    [pscustomobject]@{
+                        Time        = Format-Date (Get-Field $record 'TimeCreated')
+                        Category    = Get-Field $record 'Category'
+                        EventId     = Get-Field $record 'EventId'
+                        Application = Get-Field $record 'Application'
+                        Detail      = Get-Field $record 'Detail'
+                    }
+                }
+
+                $body = @(
+                    ConvertTo-ReasonCallout -Reason @(Get-Field $data 'Reasons') -Status $status -Title 'Findings' -NoneText ('No unexpected restart and no application crash in the last {0} days.' -f $days)
+                    '<h3>Checks</h3>'
+                    ConvertTo-ReportTable -InputObject @(Get-Field $data 'Checks') -Property 'Name', 'Status', 'Count', 'Detail' -Header 'Check', 'Status', 'Events', 'Detail' `
+                        -StatusProperty 'Status' -EmptyText 'No check reported.'
+                    '<h3>Programs that crash or hang the most</h3>'
+                    ConvertTo-ReportTable -InputObject @($applications) -Property 'Application', 'Crashes', 'Hangs', 'Total', 'LastSeen' `
+                        -Header 'Program', 'Crashes', 'Hangs', 'Total', 'Last seen' -EmptyText 'No program crashed or hung.'
+                    '<h3>Recent events</h3>'
+                    ConvertTo-ReportTable -InputObject @($events) -Property 'Time', 'Category', 'EventId', 'Application', 'Detail' `
+                        -Header 'Time', 'Category', 'Event ID', 'Program', 'Detail' -EmptyText 'No event found.'
+                ) -join "`n"
+                if ($allEvents.Count -gt 20) {
+                    $body += "`n" + ('<p class="note">The 20 newest of {0} events are shown.</p>' -f $allEvents.Count)
+                }
+
+                $value = switch ($status) {
+                    'Unstable' { 'Unexpected restarts' }
+                    'ApplicationIssues' { 'Program crashes' }
+                    'Stable' { 'No crash' }
+                    default { 'Not fully checked' }
+                }
+                $parts[$name] = @{ Status = $status; Value = $value; Detail = ('Last {0} days' -f $days); Body = $body }
             }
 
             'Software' {
