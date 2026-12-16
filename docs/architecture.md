@@ -91,7 +91,7 @@ A file that fails to load stops the import with its name in the error message, i
 
 ## Commands
 
-The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the first six commands.
+The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the first six commands, and version 1.1.0 adds two commands without changing them.
 
 | Command | Purpose | Since |
 |---|---|---|
@@ -101,8 +101,8 @@ The module is built one command at a time, each with its tests and documentation
 | [`Get-DiskHealth`](commands/Get-DiskHealth.md) | Free space of each volume against thresholds, health reported by each physical disk, one overall status and the issues | Available (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.md) | Remove old temporary files with `-WhatIf` and `-Confirm`, fixed locations only, links never followed | Available (0.5.0) |
 | [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.md) | One self-contained HTML file that combines the diagnostics, for the ticket: four sections in 0.6.0, six since 1.1.0 (pending restart and crash history added) | Available (0.6.0) |
-| [`Get-PendingReboot`](commands/Get-PendingReboot.md) | Four pending restart signals read from the registry, one overall status, the reasons and the uptime | After 1.0.0, not released yet |
-| [`Get-CrashHistory`](commands/Get-CrashHistory.md) | Unexpected restarts with their stop codes, application crashes and hangs read from the System and Application logs, the most affected programs and the reasons | After 1.0.0, not released yet |
+| [`Get-PendingReboot`](commands/Get-PendingReboot.md) | Four pending restart signals read from the registry, one overall status, the reasons and the uptime | Available (1.1.0) |
+| [`Get-CrashHistory`](commands/Get-CrashHistory.md) | Unexpected restarts with their stop codes, application crashes and hangs read from the System and Application logs, the most affected programs and the reasons | Available (1.1.0) |
 
 `Test-NetworkHealth` follows the layer-by-layer method of the [Network Troubleshooting runbook](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.md) of the Technical Runbooks repository.
 

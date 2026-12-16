@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+Pending restart and crash history: two new read-only commands, in the shell and in the HTML report. Nothing that existed in 1.0.0 was removed or renamed.
+
 ### Added
 
 - `Get-PendingReboot`: tells whether Windows is waiting for a restart, why, and since when the computer has been running. Reads four signals (Windows servicing, Windows Update, computer name change, file operations planned for the next start) and returns `Required`, `Possible`, `Unknown` or `NotRequired` with one line per reason. Read-only, never restarts the computer.
@@ -25,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - `Export-HelpdeskReport` writes six sections by default instead of four. `-Section System, Network, Disk, Software` gives the previous report.
+- Module manifest: version 1.1.0, and the description names the pending restart and the crash history.
 - The report colours the new status words: `NotRequired`, `Stable` and `Clear` in green; `Required`, `Possible`, `ApplicationIssues`, `Pending` and `Found` in orange; `Unstable` in red.
 
 ## [1.0.0] - 2026-11-09

@@ -91,7 +91,7 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 
 ## Commandes
 
-Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes.
+Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes, et la version 1.1.0 ajoute deux commandes sans les modifier.
 
 | Commande | Rôle | Depuis |
 |---|---|---|
@@ -101,8 +101,8 @@ Le module est construit une commande à la fois, chacune avec ses tests et sa do
 | [`Get-DiskHealth`](commands/Get-DiskHealth.fr.md) | Espace libre de chaque volume par rapport à des seuils, santé signalée par chaque disque physique, un statut global et les problèmes | Disponible (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.fr.md) | Supprime les anciens fichiers temporaires avec `-WhatIf` et `-Confirm`, emplacements fixes seulement, liens jamais suivis | Disponible (0.5.0) |
 | [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.fr.md) | Un fichier HTML autonome qui regroupe les diagnostics, pour le billet : quatre sections dans la 0.6.0, six depuis la 1.1.0 (redémarrage en attente et historique des plantages ajoutés) | Disponible (0.6.0) |
-| [`Get-PendingReboot`](commands/Get-PendingReboot.fr.md) | Quatre signaux de redémarrage en attente lus dans le registre, un statut global, les raisons et le temps de fonctionnement | Après la 1.0.0, pas encore publiée dans une version |
-| [`Get-CrashHistory`](commands/Get-CrashHistory.fr.md) | Redémarrages inattendus avec leurs codes d'arrêt, plantages et blocages d'applications lus dans les journaux Système et Application, les programmes les plus touchés et les raisons | Après la 1.0.0, pas encore publiée dans une version |
+| [`Get-PendingReboot`](commands/Get-PendingReboot.fr.md) | Quatre signaux de redémarrage en attente lus dans le registre, un statut global, les raisons et le temps de fonctionnement | Disponible (1.1.0) |
+| [`Get-CrashHistory`](commands/Get-CrashHistory.fr.md) | Redémarrages inattendus avec leurs codes d'arrêt, plantages et blocages d'applications lus dans les journaux Système et Application, les programmes les plus touchés et les raisons | Disponible (1.1.0) |
 
 `Test-NetworkHealth` suit la méthode couche par couche du [runbook de dépannage réseau](https://github.com/Bazeeza/Technical-Runbooks/blob/main/04-Network-Troubleshooting/README.fr.md) du dépôt Technical Runbooks.
 

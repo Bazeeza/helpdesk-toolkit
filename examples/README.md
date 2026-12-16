@@ -9,7 +9,7 @@
 | Technologies | Windows PowerShell 5.1 or later, `HelpdeskToolkit` module |
 | Level | Beginner |
 | Contents | 4 scripts: `Get-TicketSummary.ps1`, `Invoke-DiskSpaceTriage.ps1`, `Export-SoftwareInventory.ps1`, `New-SampleReport.ps1` |
-| Status | Module version 1.0.0 (stable) |
+| Status | Module version 1.1.0 (stable) |
 | Start here | [`Get-TicketSummary.ps1`](Get-TicketSummary.ps1) |
 
 Scripts that combine the commands of the module for common tickets. Each one loads the module from this repository (`..\HelpdeskToolkit`), has its own help (`Get-Help .\examples\<script>.ps1 -Full`) and is checked by PSScriptAnalyzer and Pester like the module.

@@ -8,6 +8,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+Redémarrage en attente et historique des plantages : deux nouvelles commandes en lecture seule, dans le terminal et dans le rapport HTML. Rien de ce qui existait dans la 1.0.0 n'a été retiré ni renommé.
+
 ### Ajouté
 
 - `Get-PendingReboot` : indique si Windows attend un redémarrage, pourquoi, et depuis quand le poste fonctionne. Lit quatre signaux (maintenance de Windows, Windows Update, changement de nom du poste, opérations de fichiers prévues au prochain démarrage) et retourne `Required`, `Possible`, `Unknown` ou `NotRequired` avec une ligne par raison. En lecture seule, ne redémarre jamais le poste.
@@ -25,6 +29,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 ### Modifié
 
 - `Export-HelpdeskReport` écrit six sections par défaut au lieu de quatre. `-Section System, Network, Disk, Software` donne le rapport précédent.
+- Manifeste du module : version 1.1.0, et la description cite le redémarrage en attente et l'historique des plantages.
 - Le rapport colore les nouveaux mots de statut : `NotRequired`, `Stable` et `Clear` en vert ; `Required`, `Possible`, `ApplicationIssues`, `Pending` et `Found` en orange ; `Unstable` en rouge.
 
 ## [1.0.0] - 2026-11-09
