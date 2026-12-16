@@ -18,7 +18,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 - Fonction interne `Get-EventLogRecord` : événements d'un fournisseur et d'un ID depuis une date ; « aucun événement » donne un tableau vide, un journal qui ne s'ouvre pas est une erreur.
 - `examples/Get-TicketSummary.ps1` écrit une ligne `Crashes` avec le statut et les raisons.
 - Page de référence [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.fr.md).
+- `Export-HelpdeskReport` : deux nouvelles sections, `Restart` (de `Get-PendingReboot` : raisons, les quatre signaux, dernier démarrage et temps de fonctionnement) et `Crashes` (de `Get-CrashHistory` sur 14 jours : constats, les quatre vérifications, les programmes qui plantent ou ne répondent plus le plus souvent et les 20 événements les plus récents). Elles sont incluses par défaut et placées après la section des disques.
+- Le script du rapport d'exemple et les captures d'écran montrent les deux nouvelles sections ; nouvelle capture `docs/images/report-crashes-dark.png`, faite uniquement à partir de données fictives.
 - Version française (`.fr.md`) de chaque document : README, architecture, les six pages de référence des commandes, exemples, guide de contribution et ce journal, avec des boutons de langue sous chaque titre et un tableau « en un coup d'œil » dans les README. L'aide dans le terminal reste en anglais.
+
+### Modifié
+
+- `Export-HelpdeskReport` écrit six sections par défaut au lieu de quatre. `-Section System, Network, Disk, Software` donne le rapport précédent.
+- Le rapport colore les nouveaux mots de statut : `NotRequired`, `Stable` et `Clear` en vert ; `Required`, `Possible`, `ApplicationIssues`, `Pending` et `Found` en orange ; `Unstable` en rouge.
 
 ## [1.0.0] - 2026-11-09
 

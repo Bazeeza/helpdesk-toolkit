@@ -18,7 +18,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Private helper `Get-EventLogRecord`: events of one provider and one ID since a date; "no events" is an empty array, a log that cannot be opened is an error.
 - `examples/Get-TicketSummary.ps1` writes a `Crashes` line with the status and the reasons.
 - Reference page [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
+- `Export-HelpdeskReport`: two new sections, `Restart` (from `Get-PendingReboot`: reasons, the four signals, last boot and uptime) and `Crashes` (from `Get-CrashHistory` over 14 days: findings, the four checks, the programs that crash or hang the most and the 20 newest events). They are included by default and placed after the disk section.
+- The sample report script and the screenshots show the two new sections; new screenshot `docs/images/report-crashes-dark.png`, rendered from fictitious data only.
 - French version (`.fr.md`) of every document: README, architecture, the six command reference pages, examples, contributing guide and this changelog, with language buttons under each title and an at-a-glance table in the READMEs. The help in the shell stays in English.
+
+### Changed
+
+- `Export-HelpdeskReport` writes six sections by default instead of four. `-Section System, Network, Disk, Software` gives the previous report.
+- The report colours the new status words: `NotRequired`, `Stable` and `Clear` in green; `Required`, `Possible`, `ApplicationIssues`, `Pending` and `Found` in orange; `Unstable` in red.
 
 ## [1.0.0] - 2026-11-09
 
