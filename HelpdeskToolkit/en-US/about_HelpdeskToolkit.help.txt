@@ -9,7 +9,9 @@ LONG DESCRIPTION
     HelpdeskToolkit answers the first questions of a help desk ticket with
     commands instead of screenshots: which Windows and which hardware, where
     the network stops, which software is installed, how much disk space is
-    left and whether the drive reports a problem.
+    left and whether the drive reports a problem. Since version 1.1.0, it
+    also tells whether Windows is waiting for a restart and what crashed in
+    the last days.
 
     Every command returns objects. The same data can be read in the
     console, filtered with Where-Object, exported with Export-Csv or written
@@ -47,8 +49,10 @@ COMMANDS
     Clear-TempFiles        Removes old files from the temporary folders.
                            The only command that changes the computer.
 
-    Export-HelpdeskReport  Runs the four diagnostics and writes one HTML
-                           file: summary cards, then the details.
+    Export-HelpdeskReport  Runs the six diagnostics (system, network, disk,
+                           pending restart, crash history, software) and
+                           writes one HTML file: summary cards, then the
+                           details.
 
 SAFETY
     Get-SystemReport, Test-NetworkHealth, Get-InstalledSoftware,
