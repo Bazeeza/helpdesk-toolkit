@@ -11,7 +11,7 @@ It answers the last question of a first-level ticket: *how do I hand over what I
 > **Key points**
 >
 > - It only creates its HTML file: it supports `-WhatIf` and `-Confirm`, and replaces an existing file only with `-Force`.
-> - `-Section` chooses among `System`, `Network`, `Disk` and `Software`; `-TicketNumber` adds the ticket number to the header.
+> - `-Section` chooses among `System`, `Network`, `Disk`, `Restart`, `Crashes` and `Software`; `-TicketNumber` adds the ticket number to the header.
 > - One self-contained file: CSS embedded, no script, every value from the computer HTML-encoded.
 > - A section that fails is written as *Not collected* with the reason; `-PassThru` returns the file written (`System.IO.FileInfo`).
 > - The report contains the serial number and network addresses of the computer: attach it to the ticket only.
@@ -25,7 +25,7 @@ Export-HelpdeskReport [[-Path] <String>] [-Section <String[]>] [-TicketNumber <S
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `-Path` | `String` | `HelpdeskReport-<computer>-<yyyyMMdd-HHmmss>.html` in the current folder | File to create, or an existing folder to create the default file name in. A relative path starts at the current PowerShell location. |
-| `-Section` | `String[]` | `System`, `Network`, `Disk`, `Software` | Sections to include. They always appear in that order. |
+| `-Section` | `String[]` | `System`, `Network`, `Disk`, `Restart`, `Crashes`, `Software` | Sections to include. They always appear in that order. |
 | `-TicketNumber` | `String` | none | Shown in the header and the page title, for example `INC-0042`. Letters, digits and `. _ # -`, up to 40 characters. |
 | `-Force` | `Switch` | off | Replaces the file if it already exists. |
 | `-PassThru` | `Switch` | off | Returns the file written (`System.IO.FileInfo`). |
@@ -41,10 +41,14 @@ flowchart LR
     CMD["Export-HelpdeskReport"] --> SYS["Get-SystemReport"]
     CMD --> NET["Test-NetworkHealth"]
     CMD --> DSK["Get-DiskHealth"]
+    CMD --> RBT["Get-PendingReboot"]
+    CMD --> CRH["Get-CrashHistory"]
     CMD --> SW["Get-InstalledSoftware"]
     SYS --> HTML["ConvertTo-ReportHtml<br/>every value HTML-encoded"]
     NET --> HTML
     DSK --> HTML
+    RBT --> HTML
+    CRH --> HTML
     SW --> HTML
     HTML --> FILE["One .html file<br/>CSS embedded, no script"]
 
@@ -53,7 +57,7 @@ flowchart LR
     classDef build fill:#070d1c,stroke:#ffb454,color:#ffffff
     classDef out fill:#070d1c,stroke:#3fe0a0,color:#ffffff
     class CMD cmd
-    class SYS,NET,DSK,SW src
+    class SYS,NET,DSK,RBT,CRH,SW src
     class HTML build
     class FILE out
 ```
@@ -63,9 +67,13 @@ flowchart LR
 | System | [`Get-SystemReport`](Get-SystemReport.md) | Windows edition, uptime and build | Manufacturer, model, serial number, firmware, Windows version, processor, memory in use, last boot; local disks with a free space bar |
 | Network | [`Test-NetworkHealth`](Test-NetworkHealth.md) | `Pass`, `Warning` or `Fail`, and the step where it stops | Diagnosis, the six steps with their status, adapter, IPv4 address, gateway and DNS servers |
 | Disk health | [`Get-DiskHealth`](Get-DiskHealth.md) | Overall status and number of issues | Issues, volumes with free space bar and status, thresholds used, physical disks with health, temperature and wear when available |
+| Pending restart | [`Get-PendingReboot`](Get-PendingReboot.md) | `Required`, `Possible`, `NotRequired` or `Unknown`, and the uptime | Reasons, the four signals with their status, last boot and uptime |
+| Crash history | [`Get-CrashHistory`](Get-CrashHistory.md) | `Unstable`, `ApplicationIssues`, `Stable` or `Unknown`, over the last 14 days | Findings, the four checks with their event count, the programs that crash or hang the most, the 20 newest events |
 | Installed software | [`Get-InstalledSoftware`](Get-InstalledSoftware.md) | Number of programs | Name, version, publisher, install date, scope and architecture |
 
 The network card is `Fail` when a step failed, `Warning` when every step answered but one of them is a `Warning` (a gateway that ignores ping, for example), and `Pass` otherwise.
+
+The pending restart card is orange for `Required` and `Possible`: a restart is an action to take, not a failure. The crash history card is red for `Unstable` (the whole computer restarted unexpectedly) and orange for `ApplicationIssues` (single programs crashed or hung).
 
 ### Page layout
 
@@ -98,12 +106,12 @@ A non-terminating error of a command (for example `Get-SystemReport` that cannot
 
 None by default, like `Export-Csv`. With `-PassThru`, the `System.IO.FileInfo` of the report, which can be piped to `Invoke-Item` to open it.
 
-The file is UTF-8 without byte order mark, as declared in the page (`<meta charset="utf-8">`), and weighs about 24 KB on a workstation with about 80 programs.
+The file is UTF-8 without byte order mark, as declared in the page (`<meta charset="utf-8">`), and weighs about 24 KB on a workstation with about 80 programs. With the six sections of version 1.1.0, a workstation with about 50 programs and 20 recent crash events gave a file of about 27 KB, written in about 6 seconds.
 
 ## Examples
 
 ```powershell
-# Report with the four sections in the current folder
+# Report with the six sections in the current folder
 Export-HelpdeskReport
 
 # On the desktop, with the ticket number, then open it in the default browser
@@ -111,6 +119,9 @@ Export-HelpdeskReport -Path "$env:USERPROFILE\Desktop" -TicketNumber 'INC-0042' 
 
 # Only network and disk, for a "slow and disconnected" ticket
 Export-HelpdeskReport -Section Network, Disk -Path .\network-and-disk.html
+
+# Only the pending restart and the crash history, for an "it restarts by itself" ticket
+Export-HelpdeskReport -Section Restart, Crashes -TicketNumber 'INC-0043'
 
 # Which file would be written? Collects and writes nothing
 Export-HelpdeskReport -WhatIf
@@ -136,7 +147,8 @@ Remove-PSSession -Session $session
 | `SupportsShouldProcess` | The command creates a file, so it supports `-WhatIf` and `-Confirm` like `Out-File`. Its impact is `Medium`: it does not ask by default, because creating a new report is not destructive. |
 | No overwrite without `-Force` | A second run must not silently replace the report already attached to a ticket. The default file name contains the date and time, so two runs do not collide. |
 | `-WhatIf` collects nothing | The preview answers *where would the file go?* in a fraction of a second, without the few seconds of network tests. |
-| One failed section does not stop the report | A technician still gets the three other sections, and the missing one says why. |
+| One failed section does not stop the report | A technician still gets the other sections, and the missing one says why. |
+| Only the 20 newest crash events in the page | A computer with a crashing background program can log hundreds of events in two weeks. The counts and the most frequent programs already sum them up; `Get-CrashHistory` keeps every event in its object. |
 | Fixed section order | The same report always reads the same way, whatever order `-Section` was typed in. |
 | Local computer only | Like the other commands that read local classes, it runs on another computer through PowerShell remoting (see the last example). |
 
@@ -146,7 +158,7 @@ The report contains the **computer name, serial number, MAC and IP addresses and
 
 ## Tests
 
-[`Tests/Public/Export-HelpdeskReport.Tests.ps1`](../../Tests/Public/Export-HelpdeskReport.Tests.ps1) mocks the four commands and writes in Pester's `TestDrive` only: the four sections, only the sections asked for, fixed order, a section that throws and one that writes a non-terminating error, encoding of values, the ticket number check, a folder as `-Path`, a relative path, an existing file kept without `-Force` and replaced with it, a missing folder, and `-WhatIf` that collects nothing.
+[`Tests/Public/Export-HelpdeskReport.Tests.ps1`](../../Tests/Public/Export-HelpdeskReport.Tests.ps1) mocks the six commands and writes in Pester's `TestDrive` only: the six sections, the restart and crash results in the page, only the sections asked for, fixed order, a section that throws and one that writes a non-terminating error, encoding of values, the ticket number check, a folder as `-Path`, a relative path, an existing file kept without `-Force` and replaced with it, a missing folder, and `-WhatIf` that collects nothing.
 
 The page builder has its own tests with fictitious results: [`ConvertTo-ReportHtml`](../../Tests/Private/ConvertTo-ReportHtml.Tests.ps1), [`ConvertTo-ReportTable`](../../Tests/Private/ConvertTo-ReportTable.Tests.ps1), [`ConvertTo-HtmlText`](../../Tests/Private/ConvertTo-HtmlText.Tests.ps1), [`ConvertTo-StatusBadge`](../../Tests/Private/ConvertTo-StatusBadge.Tests.ps1) and [`Get-ReportStyleSheet`](../../Tests/Private/Get-ReportStyleSheet.Tests.ps1), which computes the WCAG contrast ratio of every status colour.
 
