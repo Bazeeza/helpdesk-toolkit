@@ -188,7 +188,7 @@ Clear-TempFiles
 ### Remettre le billet : Export-HelpdeskReport
 
 ```powershell
-# System, network, disk health and installed software in one HTML file, in the current folder
+# System, network, disk health, pending restart, crash history and installed software in one HTML file, in the current folder
 Export-HelpdeskReport
 
 # On the desktop with the ticket number, then open it in the browser
@@ -205,16 +205,23 @@ Un seul fichier autonome à joindre au billet : des cartes de synthèse colorée
 
 ## À quoi ressemble le rapport
 
-Produit par [`examples/New-SampleReport.ps1`](examples/New-SampleReport.ps1) à partir de **résultats fictifs** (ordinateur `PC-EXAMPLE01`, adresses de documentation `192.0.2.x`), jamais à partir d'un vrai ordinateur. La passerelle ignore le ping alors que le trafic passe, et le lecteur C: est sous le seuil de 15 % : la page montre donc chaque couleur de statut.
+Produit par [`examples/New-SampleReport.ps1`](examples/New-SampleReport.ps1) à partir de **résultats fictifs** (ordinateur `PC-EXAMPLE01`, adresses de documentation `192.0.2.x`), jamais à partir d'un vrai ordinateur. La passerelle ignore le ping alors que le trafic passe, et le lecteur C: est sous le seuil de 15 % : la page montre donc chaque couleur de statut. Windows Update attend un redémarrage, et un programme d'exemple a planté trois fois et cessé de répondre une fois au cours des 14 derniers jours.
 
 | Thème sombre | Thème clair |
 |---|---|
-| ![Synthèse du rapport en thème sombre : en-tête, quatre cartes de synthèse et section Système](docs/images/report-dark.png) | ![Synthèse du rapport en thème clair : en-tête, quatre cartes de synthèse et section Système](docs/images/report-light.png) |
+| ![Synthèse du rapport en thème sombre : en-tête, six cartes de synthèse et section Système](docs/images/report-dark.png) | ![Synthèse du rapport en thème clair : en-tête, six cartes de synthèse et section Système](docs/images/report-light.png) |
 
 <details>
 <summary>Sections Santé des disques et Logiciels installés</summary>
 
 ![Section Santé des disques avec un avertissement, les disques physiques et le tableau des logiciels installés, thème sombre](docs/images/report-disk-dark.png)
+
+</details>
+
+<details>
+<summary>Sections Redémarrage en attente et Historique des plantages</summary>
+
+![Section Redémarrage en attente avec Windows Update en attente, et section Historique des plantages avec les vérifications, le programme le plus fréquent et les événements récents, thème sombre](docs/images/report-crashes-dark.png)
 
 </details>
 
