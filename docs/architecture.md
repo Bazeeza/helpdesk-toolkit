@@ -100,7 +100,7 @@ The module is built one command at a time, each with its tests and documentation
 | [`Get-InstalledSoftware`](commands/Get-InstalledSoftware.md) | Installed programs read from the 64-bit, 32-bit and per-user uninstall keys, flat objects ready for CSV | Available (0.4.0) |
 | [`Get-DiskHealth`](commands/Get-DiskHealth.md) | Free space of each volume against thresholds, health reported by each physical disk, one overall status and the issues | Available (0.5.0) |
 | [`Clear-TempFiles`](commands/Clear-TempFiles.md) | Remove old temporary files with `-WhatIf` and `-Confirm`, fixed locations only, links never followed | Available (0.5.0) |
-| [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.md) | One self-contained HTML file that combines the four diagnostics, for the ticket | Available (0.6.0) |
+| [`Export-HelpdeskReport`](commands/Export-HelpdeskReport.md) | One self-contained HTML file that combines the diagnostics, for the ticket: four sections in 0.6.0, six since 1.1.0 (pending restart and crash history added) | Available (0.6.0) |
 | [`Get-PendingReboot`](commands/Get-PendingReboot.md) | Four pending restart signals read from the registry, one overall status, the reasons and the uptime | After 1.0.0, not released yet |
 | [`Get-CrashHistory`](commands/Get-CrashHistory.md) | Unexpected restarts with their stop codes, application crashes and hangs read from the System and Application logs, the most affected programs and the reasons | After 1.0.0, not released yet |
 
@@ -151,7 +151,8 @@ flowchart TB
 |---|---|
 | Injection | Every value goes through `ConvertTo-HtmlText` (`WebUtility.HtmlEncode`), table class names are validated, and the page declares `default-src 'none'; style-src 'unsafe-inline'`, so a browser runs no script even if one slipped through. |
 | Invalid characters | Control characters are removed before encoding: a real uninstall entry ended with a NUL character, which is invalid in HTML. |
-| One status vocabulary | `Pass`, `OK` and `Healthy` mean the same thing in different commands. `Get-ReportStatusLevel` maps them to four colour levels; an unknown word is never shown as healthy. |
+| One status vocabulary | `Pass`, `OK` and `Healthy` mean the same thing in different commands. `Get-ReportStatusLevel` maps them to four colour levels; an unknown word is never shown as healthy. The words of `Get-PendingReboot` and `Get-CrashHistory` join the same levels: `NotRequired`, `Stable` and `Clear` are green, `Required`, `Possible`, `ApplicationIssues`, `Pending` and `Found` orange, `Unstable` red. |
+| Long event lists | The crash history section shows the 20 newest events and says how many there are in total; the counts and the most frequent programs sum up the rest. |
 | Colour is not the only signal | Each badge writes its word, so the report reads in black and white and with a screen reader. A test computes the WCAG contrast ratio of every status colour in both themes. |
 | Self-contained | The CSS is embedded and nothing is loaded from outside: the file opens offline, from a ticket or an e-mail. |
 | Missing data | A section that failed is written as *Not collected* with the reason, never left out silently. |
