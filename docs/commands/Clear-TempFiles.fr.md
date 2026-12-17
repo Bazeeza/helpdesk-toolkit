@@ -155,3 +155,7 @@ Clear-TempFiles -Confirm:$false | Select-Object Location, Freed, FilesSkipped
 ---
 
 **Référence :** [Everything you wanted to know about ShouldProcess (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess) · [about_Preference_Variables: ConfirmPreference](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables) · [FileSystemInfo.Attributes and ReparsePoint (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.io.fileattributes) · [DirectoryInfo.Delete (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.io.directoryinfo.delete) · [Free up drive space in Windows](https://support.microsoft.com/en-us/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32)
+
+---
+
+[← Précédent : Get-CrashHistory](Get-CrashHistory.fr.md) · [Sommaire](../../README.fr.md#commandes) · [Suivant : Export-HelpdeskReport →](Export-HelpdeskReport.fr.md)

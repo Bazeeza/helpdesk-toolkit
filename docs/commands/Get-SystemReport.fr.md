@@ -124,3 +124,7 @@ Un long temps depuis le dernier démarrage explique souvent des mises à jour en
 ---
 
 **Référence :** [Get-CimInstance (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance) · [Classe Win32_OperatingSystem (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem) · [Classe Win32_LogicalDisk (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-logicaldisk) · [Le démarrage rapide fait échouer la mise en veille prolongée ou l'arrêt (Microsoft Learn)](https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/fast-startup-causes-system-hibernation-shutdown-fail)
+
+---
+
+[Sommaire](../../README.fr.md#commandes) · [Suivant : Test-NetworkHealth →](Test-NetworkHealth.fr.md)

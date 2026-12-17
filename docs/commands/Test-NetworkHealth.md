@@ -161,3 +161,7 @@ Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) ·
 ---
 
 **Reference:** [Get-NetAdapter](https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter) · [Get-NetIPAddress](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipaddress) · [Get-NetRoute](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netroute) · [Resolve-DnsName](https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname) · [Test-NetConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection) · [Ping class (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.net.networkinformation.ping) · [TcpClient class (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.tcpclient) · [RFC 3927: IPv4 link-local addresses (APIPA)](https://www.rfc-editor.org/rfc/rfc3927) · [RFC 5737: IPv4 documentation addresses](https://www.rfc-editor.org/rfc/rfc5737)
+
+---
+
+[← Previous: Get-SystemReport](Get-SystemReport.md) · [Contents](../../README.md#commands) · [Next: Get-InstalledSoftware →](Get-InstalledSoftware.md)

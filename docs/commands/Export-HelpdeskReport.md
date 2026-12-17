@@ -165,3 +165,7 @@ The page builder has its own tests with fictitious results: [`ConvertTo-ReportHt
 ---
 
 **Reference:** [WebUtility.HtmlEncode (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/api/system.net.webutility.htmlencode) · [Everything you wanted to know about ShouldProcess (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess) · [Content-Security-Policy (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy) · [prefers-color-scheme (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) · [Contrast minimum, WCAG 2.2 (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
+---
+
+[← Previous: Clear-TempFiles](Clear-TempFiles.md) · [Contents](../../README.md#commands) · [Next: Module architecture →](../architecture.md)

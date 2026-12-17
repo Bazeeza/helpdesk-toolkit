@@ -165,3 +165,7 @@ Le générateur de page a ses propres tests avec des résultats fictifs : [`Conv
 ---
 
 **Référence :** [WebUtility.HtmlEncode (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/api/system.net.webutility.htmlencode) · [Everything you wanted to know about ShouldProcess (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess) · [Content-Security-Policy (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy) · [prefers-color-scheme (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) · [Contrast minimum, WCAG 2.2 (W3C)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
+---
+
+[← Précédent : Clear-TempFiles](Clear-TempFiles.fr.md) · [Sommaire](../../README.fr.md#commandes) · [Suivant : Architecture du module →](../architecture.fr.md)
