@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Documentation: *Previous · Contents · Next* links at the end of the eight command reference pages, the architecture page and the examples page, in both languages, so the reference can be read in the order of the README table.
+
 ## [1.1.0] - 2026-12-16
 
 Pending restart and crash history: two new read-only commands, in the shell and in the HTML report. Nothing that existed in 1.0.0 was removed or renamed.

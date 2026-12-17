@@ -162,3 +162,7 @@ Détails dans [la page de la commande](commands/Export-HelpdeskReport.fr.md#choi
 ---
 
 **Référence :** [Windows Installer reconfigured all applications (Microsoft Learn)](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/windows-installer-reconfigured-all-applications) · [about_Modules (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_modules) · [How to write a PowerShell module manifest (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/scripting/developer/module/how-to-write-a-powershell-module-manifest)
+
+---
+
+[← Précédent : Export-HelpdeskReport](commands/Export-HelpdeskReport.fr.md) · [Sommaire](../README.fr.md#architecture) · [Suivant : Exemples →](../examples/README.fr.md)

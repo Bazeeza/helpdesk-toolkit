@@ -138,3 +138,7 @@ if (-not (Get-DiskHealth).Healthy) { Clear-TempFiles -WhatIf }
 ---
 
 **Référence :** [MSFT_PhysicalDisk class (Microsoft Learn)](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-physicaldisk) · [MSFT_StorageReliabilityCounter class](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-storagereliabilitycounter) · [Win32_LogicalDisk class](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-logicaldisk) · [Get-PhysicalDisk](https://learn.microsoft.com/en-us/powershell/module/storage/get-physicaldisk)
+
+---
+
+[← Précédent : Get-InstalledSoftware](Get-InstalledSoftware.fr.md) · [Sommaire](../../README.fr.md#commandes) · [Suivant : Get-PendingReboot →](Get-PendingReboot.fr.md)

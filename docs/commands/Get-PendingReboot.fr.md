@@ -138,3 +138,7 @@ La section d'[`Export-HelpdeskReport`](Export-HelpdeskReport.fr.md) affiche les 
 ---
 
 **Référence :** [PendingReboot resource of ComputerManagementDsc (DSC Community), source des emplacements du registre](https://github.com/dsccommunity/ComputerManagementDsc/blob/main/source/DSCResources/DSC_PendingReboot/DSC_PendingReboot.psm1) · [Determine pending reboot status (Microsoft Dev Blogs, 2013, archivé)](https://devblogs.microsoft.com/scripting/determine-pending-reboot-statuspowershell-style-part-1/) · [MoveFileEx function (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexa) · [SetComputerNameEx function](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-setcomputernameexw) · [Win32_OperatingSystem class](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem)
+
+---
+
+[← Précédent : Get-DiskHealth](Get-DiskHealth.fr.md) · [Sommaire](../../README.fr.md#commandes) · [Suivant : Get-CrashHistory →](Get-CrashHistory.fr.md)

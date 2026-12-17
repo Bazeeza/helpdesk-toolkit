@@ -8,6 +8,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 
 ## [Unreleased]
 
+### Ajouté
+
+- Documentation : liens *Précédent · Sommaire · Suivant* à la fin des huit pages de référence des commandes, de la page d'architecture et de la page des exemples, dans les deux langues, pour lire la référence dans l'ordre du tableau du README.
+
 ## [1.1.0] - 2026-12-16
 
 Redémarrage en attente et historique des plantages : deux nouvelles commandes en lecture seule, dans le terminal et dans le rapport HTML. Rien de ce qui existait dans la 1.0.0 n'a été retiré ni renommé.

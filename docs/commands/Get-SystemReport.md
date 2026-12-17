@@ -124,3 +124,7 @@ A long uptime often explains pending updates, slow sessions or a driver that was
 ---
 
 **Reference:** [Get-CimInstance (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance) · [Win32_OperatingSystem class (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem) · [Win32_LogicalDisk class (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-logicaldisk) · [Fast startup causes hibernation or shutdown to fail (Microsoft Learn)](https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/fast-startup-causes-system-hibernation-shutdown-fail)
+
+---
+
+[Contents](../../README.md#commands) · [Next: Test-NetworkHealth →](Test-NetworkHealth.md)

@@ -146,3 +146,7 @@ La section d'[`Export-HelpdeskReport`](Export-HelpdeskReport.fr.md) couvre les 1
 ---
 
 **Référence :** [Advanced troubleshooting for Event ID 41 (Microsoft Learn)](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart) · [Get-WinEvent (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent) · [Creating Get-WinEvent queries with FilterHashtable](https://learn.microsoft.com/en-us/powershell/scripting/samples/creating-get-winevent-queries-with-filterhashtable) · [Bug check code reference](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2)
+
+---
+
+[← Précédent : Get-PendingReboot](Get-PendingReboot.fr.md) · [Sommaire](../../README.fr.md#commandes) · [Suivant : Clear-TempFiles →](Clear-TempFiles.fr.md)

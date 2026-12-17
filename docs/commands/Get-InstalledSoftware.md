@@ -158,3 +158,7 @@ Invoke-Command -ComputerName 'PC-EXAMPLE01' -ScriptBlock {
 ---
 
 **Reference:** [Working with software installations (Microsoft Learn)](https://learn.microsoft.com/en-us/powershell/scripting/samples/working-with-software-installations) · [Uninstall registry key values](https://learn.microsoft.com/en-us/windows/win32/msi/uninstall-registry-key) · [ARPSYSTEMCOMPONENT](https://learn.microsoft.com/en-us/windows/win32/msi/arpsystemcomponent) · [ARPSIZE](https://learn.microsoft.com/en-us/windows/win32/msi/arpsize) · [Registry redirector](https://learn.microsoft.com/en-us/windows/win32/winprog64/registry-redirector) · [RegistryKey.OpenBaseKey (.NET)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.win32.registrykey.openbasekey)
+
+---
+
+[← Previous: Test-NetworkHealth](Test-NetworkHealth.md) · [Contents](../../README.md#commands) · [Next: Get-DiskHealth →](Get-DiskHealth.md)

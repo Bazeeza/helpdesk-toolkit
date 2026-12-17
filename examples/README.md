@@ -62,3 +62,7 @@ flowchart LR
 `Export-HelpdeskReport` always reads the computer it runs on, so a real report contains a real serial number, MAC address and program list. `New-SampleReport.ps1` gives the same page builder invented values instead: the name `PC-EXAMPLE01`, documentation addresses from `192.0.2.0/24` ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)) and the documentation MAC block `00-00-5E-00-53-xx` ([RFC 7042](https://www.rfc-editor.org/rfc/rfc7042)). The screenshots of the [README](../README.md#what-the-report-looks-like) come from it.
 
 The page builder is a private function of the module; the script calls it inside the scope of the module, which is fine for a demonstration but not for production scripts.
+
+---
+
+[← Previous: Module architecture](../docs/architecture.md) · [Contents](../README.md#examples)

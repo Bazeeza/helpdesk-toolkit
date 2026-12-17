@@ -138,3 +138,7 @@ The section of [`Export-HelpdeskReport`](Export-HelpdeskReport.md) shows the rea
 ---
 
 **Reference:** [PendingReboot resource of ComputerManagementDsc (DSC Community), source of the registry locations](https://github.com/dsccommunity/ComputerManagementDsc/blob/main/source/DSCResources/DSC_PendingReboot/DSC_PendingReboot.psm1) · [Determine pending reboot status (Microsoft Dev Blogs, 2013, archived)](https://devblogs.microsoft.com/scripting/determine-pending-reboot-statuspowershell-style-part-1/) · [MoveFileEx function (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexa) · [SetComputerNameEx function](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-setcomputernameexw) · [Win32_OperatingSystem class](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem)
+
+---
+
+[← Previous: Get-DiskHealth](Get-DiskHealth.md) · [Contents](../../README.md#commands) · [Next: Get-CrashHistory →](Get-CrashHistory.md)
