@@ -62,3 +62,7 @@ flowchart LR
 `Export-HelpdeskReport` lit toujours le poste sur lequel elle s'exécute : un vrai rapport contient donc un vrai numéro de série, une vraie adresse MAC et une vraie liste de programmes. `New-SampleReport.ps1` fournit plutôt des valeurs inventées au même constructeur de page : le nom `PC-EXAMPLE01`, des adresses de documentation de `192.0.2.0/24` ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)) et le bloc MAC de documentation `00-00-5E-00-53-xx` ([RFC 7042](https://www.rfc-editor.org/rfc/rfc7042)). Les captures d'écran du [README](../README.fr.md#à-quoi-ressemble-le-rapport) en proviennent.
 
 Le constructeur de page est une fonction interne du module ; le script l'appelle dans la portée du module, ce qui convient à une démonstration, mais pas à des scripts de production.
+
+---
+
+[← Précédent : Architecture du module](../docs/architecture.fr.md) · [Sommaire](../README.fr.md#exemples)
