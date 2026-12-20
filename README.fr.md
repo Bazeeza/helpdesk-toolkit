@@ -273,6 +273,7 @@ Le dossier [examples](examples/README.fr.md) combine les commandes pour les bill
 | PSScriptAnalyzer | Exécuteur Linux | Verbes non approuvés, variables inutilisées, syntaxe que Windows PowerShell 5.1 ne comprend pas |
 | Pester 5 | Windows PowerShell 5.1 et PowerShell 7 | Résultats faux, aide manquante, exports qui ne correspondent pas au manifeste, fichiers que la 5.1 lirait mal |
 | markdownlint et lychee | Exécuteur Linux | Markdown cassé et liens brisés entre les documents |
+| [Données personnelles](.github/workflows/personal-data.yml) | Exécuteur Linux | Adresses courriel autres que le contact public et les domaines d'exemple, adresses de VPN maillé, motifs privés facultatifs d'un secret du dépôt, dans n'importe quel fichier suivi |
 
 La même analyse et les mêmes tests se lancent sur un poste avec une seule commande :
 

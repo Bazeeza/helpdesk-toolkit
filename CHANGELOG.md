@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Documentation: *Previous · Contents · Next* links at the end of the eight command reference pages, the architecture page and the examples page, in both languages, so the reference can be read in the order of the README table.
+- CI: personal data workflow (`personal-data.yml`) that fails on an e-mail address outside the public contact and the example domains, on a mesh VPN address, or on a private pattern from the optional `PRIVATE_PATTERNS` secret, in any tracked file.
 
 ## [1.1.0] - 2026-12-16
 

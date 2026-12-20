@@ -267,6 +267,7 @@ The [examples](examples/README.md) folder combines the commands for common ticke
 | PSScriptAnalyzer | Linux runner | Unapproved verbs, unused variables, syntax that Windows PowerShell 5.1 does not understand |
 | Pester 5 | Windows PowerShell 5.1 and PowerShell 7 | Wrong results, missing help, exports that do not match the manifest, files that 5.1 would misread |
 | markdownlint and lychee | Linux runner | Broken Markdown and broken links between the documents |
+| [Personal data](.github/workflows/personal-data.yml) | Linux runner | E-mail addresses outside the public contact and the example domains, mesh VPN addresses, optional private patterns from a repository secret, in any tracked file |
 
 The same analysis and tests run on a workstation with one command:
 
