@@ -147,6 +147,47 @@ Describe 'Clear-TempFiles' {
         }
     }
 
+    Context 'Changes between the scan and the removal' {
+        BeforeEach {
+            # The scan is done first, then the folder changes, as it can
+            # happen while the confirmation waits on the screen
+            $script:scan = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Root = $script:root } {
+                Get-TempFileCandidate -Path $Root -Before (Get-Date).AddDays(-7)
+            }
+            Mock -CommandName 'Get-TempFileCandidate' -ModuleName 'HelpdeskToolkit' -MockWith { $script:scan }
+        }
+
+        It 'keeps a file written since the scan' {
+            $changed = Join-Path -Path $script:root -ChildPath 'old.tmp'
+            (Get-Item -LiteralPath $changed).LastWriteTime = Get-Date
+            $result = Clear-TempFiles -Confirm:$false
+            $changed | Should -Exist
+            $result.FilesRemoved | Should -Be 1
+            $result.FilesSkipped | Should -Be 1
+        }
+
+        It 'keeps the files behind a folder replaced by a junction since the scan' {
+            $outside = Join-Path -Path $TestDrive -ChildPath ('Documents-' + [guid]::NewGuid().ToString('N'))
+            New-AgedItem -Path (Join-Path -Path $outside -ChildPath 'Cache') -DaysAgo 30 -Directory
+            New-AgedItem -Path (Join-Path -Path $outside -ChildPath 'Cache\old.log') -DaysAgo 60
+            Rename-Item -LiteralPath (Join-Path -Path $script:root -ChildPath 'Setup') -NewName 'Moved'
+            $null = New-Item -Path (Join-Path -Path $script:root -ChildPath 'Setup') -ItemType Junction -Value $outside
+
+            $result = Clear-TempFiles -Confirm:$false
+            Join-Path -Path $outside -ChildPath 'Cache\old.log' | Should -Exist
+            $result.FilesRemoved | Should -Be 1
+            $result.FilesSkipped | Should -Be 1
+            $result.FoldersRemoved | Should -Be 0
+        }
+
+        It 'skips a file already removed by its own program' {
+            Remove-Item -LiteralPath (Join-Path -Path $script:root -ChildPath 'old.tmp')
+            $result = Clear-TempFiles -Confirm:$false
+            $result.FilesRemoved | Should -Be 1
+            $result.BytesFreed | Should -Be 1024
+        }
+    }
+
     Context 'Safety rules' {
         It 'refuses <Case>' -ForEach @(
             @{ Case = 'the root of a drive'; Path = 'C:\'; Reason = '*root of a drive*' }

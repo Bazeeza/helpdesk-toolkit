@@ -74,6 +74,7 @@ Before anything is listed, the path of each location must pass every rule. A ref
 | Files created or written in the last `-OlderThanDays` days | A running installer or an open application may still need them. A file copied today keeps its old write time but has a new creation time, so both dates are checked. |
 | Files in use, read-only or denied | Removing them fails; they are counted in `FilesSkipped` and the cleanup goes on. |
 | Junctions and symbolic links | Never entered: a link inside a temporary folder could point to documents. |
+| Files that changed since the scan | The confirmation can stay on the screen for a long time. Each file is checked again just before its removal: written since, already gone, or now behind a link, it is skipped and counted. |
 | Subfolders created or changed recently, or not empty | An old folder whose content changed yesterday is still used by a program, even if it is empty now. `Delete()` is called without recursion, so a folder with content is never removed. |
 | The temporary folder itself | Windows and applications expect it to exist. |
 
@@ -145,12 +146,13 @@ Clear-TempFiles -Confirm:$false | Select-Object Location, Freed, FilesSkipped
 | One confirmation per location, not per file | A temporary folder can hold thousands of files; one question per file would push the technician to answer *Yes to All* without reading. The question states the number of files, their size and the folder. |
 | Fixed locations, no `-Path` parameter | A typing mistake in a path cannot point the command at a folder of documents. The locations come from a private helper, `Get-TempLocation`, which the tests replace with a folder of Pester's `TestDrive`. |
 | Own folder walk instead of `Get-ChildItem -Recurse` | The private helper `Get-TempFileCandidate` checks the `ReparsePoint` attribute of every item and never enters a link, in Windows PowerShell 5.1 and PowerShell 7 alike. A folder that cannot be listed is counted instead of stopping the walk. |
+| Second check just before each removal | Standard users can usually create folders in `C:\Windows\Temp`, while the cleanup runs as administrator. A folder replaced by a junction after the scan would send the removal somewhere else. The private helper `Test-PathWithoutLink` checks every folder between the file and the temporary folder. It makes the gap very short; it cannot close it completely, because the check and the removal remain two operations. |
 | Plural name | `PSUseSingularNouns` is suppressed for this function only, with the reason in the code: the command empties temporary folders as a whole, and the name was published in the roadmap. |
 | No Disk Cleanup or Storage Sense | Those tools clean more (Windows Update cache, Recycle Bin) but run as a whole, without a preview object. This command does one thing and reports it. |
 
 ## Tests
 
-[`Tests/Public/Clear-TempFiles.Tests.ps1`](../../Tests/Public/Clear-TempFiles.Tests.ps1) creates real files and folders with chosen ages in a `Temp` folder of Pester's `TestDrive`: the `-WhatIf` preview removes nothing, old files and empty old folders are removed, recent ones are kept, `-OlderThanDays` is respected, a locked file is skipped, a junction to another folder is not followed, and each safety rule refuses its example path (with `-WhatIf` as a second safeguard). [`Get-TempFileCandidate`](../../Tests/Private/Get-TempFileCandidate.Tests.ps1) and [`Get-TempLocation`](../../Tests/Private/Get-TempLocation.Tests.ps1) have their own tests.
+[`Tests/Public/Clear-TempFiles.Tests.ps1`](../../Tests/Public/Clear-TempFiles.Tests.ps1) creates real files and folders with chosen ages in a `Temp` folder of Pester's `TestDrive`: the `-WhatIf` preview removes nothing, old files and empty old folders are removed, recent ones are kept, `-OlderThanDays` is respected, a locked file is skipped, a junction to another folder is not followed, a file written or a folder replaced by a junction after the scan is kept, and each safety rule refuses its example path (with `-WhatIf` as a second safeguard). [`Get-TempFileCandidate`](../../Tests/Private/Get-TempFileCandidate.Tests.ps1) and [`Get-TempLocation`](../../Tests/Private/Get-TempLocation.Tests.ps1) have their own tests.
 
 ---
 

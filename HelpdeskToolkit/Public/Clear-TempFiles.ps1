@@ -15,6 +15,8 @@ function Clear-TempFiles {
           days ago (7 by default), so the files of a running installer or of
           an open application are kept.
         - It never enters junctions or symbolic links.
+        - It checks each file again just before removing it: a file written
+          since the scan, or now reached through a link, is skipped.
         - A file that is in use, read-only or denied is skipped and counted;
           the cleanup goes on with the other files.
         - Empty subfolders created and changed more than OlderThanDays days
@@ -156,6 +158,14 @@ function Clear-TempFiles {
             $cleaned = $true
             foreach ($file in $files) {
                 try {
+                    # The scan can be old: the confirmation may have waited for an hour
+                    $file.Refresh()
+                    $unchanged = $file.Exists -and $file.CreationTime -lt $before -and $file.LastWriteTime -lt $before
+                    if (-not $unchanged -or -not (Test-PathWithoutLink -Path $file.FullName -Root $fullPath)) {
+                        $filesSkipped++
+                        Write-Verbose -Message "Skipped $($file.FullName): changed since the scan"
+                        continue
+                    }
                     $length = $file.Length
                     $file.Delete()
                     $filesRemoved++
@@ -175,6 +185,10 @@ function Clear-TempFiles {
                 # Dates read during the scan, before this cleanup emptied the folder.
                 # A recent write time means that a program still works in it.
                 if ($directory.CreationTime -ge $before -or $directory.LastWriteTime -ge $before) {
+                    continue
+                }
+                if (-not (Test-PathWithoutLink -Path $directory.FullName -Root $fullPath)) {
+                    Write-Verbose -Message "Folder kept $($directory.FullName): changed since the scan"
                     continue
                 }
                 try {
