@@ -71,7 +71,7 @@ flowchart LR
 | Crash history | [`Get-CrashHistory`](Get-CrashHistory.md) | `Unstable`, `ApplicationIssues`, `Stable` or `Unknown`, over the last 14 days | Findings, the four checks with their event count, the programs that crash or hang the most, the 20 newest events |
 | Installed software | [`Get-InstalledSoftware`](Get-InstalledSoftware.md) | Number of programs | Name, version, publisher, install date, scope and architecture |
 
-The network card is `Fail` when a step failed, `Warning` when every step answered but one of them is a `Warning` (a gateway that ignores ping, for example), and `Pass` otherwise.
+The network card is `Fail` when a step failed, `Warning` when no step failed but at least one of them is a `Warning` (a gateway that ignores ping or a silent DNS server, for example), and `Pass` otherwise.
 
 The pending restart card is orange for `Required` and `Possible`: a restart is an action to take, not a failure. The crash history card is red for `Unstable` (the whole computer restarted unexpectedly) and orange for `ApplicationIssues` (single programs crashed or hung).
 

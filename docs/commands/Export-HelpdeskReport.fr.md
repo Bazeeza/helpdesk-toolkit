@@ -71,7 +71,7 @@ flowchart LR
 | Historique des plantages | [`Get-CrashHistory`](Get-CrashHistory.fr.md) | `Unstable`, `ApplicationIssues`, `Stable` ou `Unknown`, sur les 14 derniers jours | Constats, les quatre vérifications avec leur nombre d'événements, les programmes qui plantent ou ne répondent plus le plus souvent, les 20 événements les plus récents |
 | Logiciels installés | [`Get-InstalledSoftware`](Get-InstalledSoftware.fr.md) | Nombre de programmes | Nom, version, éditeur, date d'installation, portée et architecture |
 
-La carte Réseau vaut `Fail` quand une étape a échoué, `Warning` quand toutes les étapes ont répondu mais que l'une d'elles est un `Warning` (par exemple une passerelle qui ignore le ping), et `Pass` sinon.
+La carte Réseau vaut `Fail` quand une étape a échoué, `Warning` quand aucune étape n'a échoué mais qu'au moins l'une d'elles est un `Warning` (par exemple une passerelle qui ignore le ping ou un serveur DNS muet), et `Pass` sinon.
 
 La carte Redémarrage en attente est orange pour `Required` et `Possible` : un redémarrage est une action à faire, pas une panne. La carte Historique des plantages est rouge pour `Unstable` (l'ordinateur entier a redémarré de façon inattendue) et orange pour `ApplicationIssues` (des programmes isolés ont planté ou cessé de répondre).
 
