@@ -41,7 +41,9 @@ function Test-NetworkHealth {
         Name of the adapter to test, as shown by Get-NetAdapter (for example
         "Ethernet" or "Wi-Fi"). By default the adapter of the best default
         route is tested; without a default route, the first connected
-        adapter.
+        adapter. Windows still sends the Internet and port tests through the
+        best default route: when it belongs to another adapter, these steps
+        are a Warning at best. Unplug that adapter for a complete test.
 
     .PARAMETER PublicAddress
         Public IP address pinged in step 4 to test routing without DNS.
@@ -170,6 +172,7 @@ function Test-NetworkHealth {
     )
 
     $adapter = $null
+    $otherRoute = $null
     if ($InterfaceAlias) {
         $adapter = Get-NetAdapter -Name $InterfaceAlias -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $adapter) {
@@ -180,6 +183,9 @@ function Test-NetworkHealth {
             }
             Write-Error @errorParameters
             return
+        }
+        if ($defaultRoutes.Count -gt 0 -and $defaultRoutes[0].ifIndex -ne $adapter.ifIndex) {
+            $otherRoute = $defaultRoutes[0]
         }
     }
     else {
@@ -385,7 +391,8 @@ function Test-NetworkHealth {
         }
 
         # --- Ping blocked on purpose: a higher test proves the path works -------------------
-        if ($steps.Gateway.ByPing -and ($steps.Internet.Status -eq 'Pass' -or $steps.Port.Status -eq 'Pass')) {
+        # (only when the default route goes through the tested adapter)
+        if (-not $otherRoute -and $steps.Gateway.ByPing -and ($steps.Internet.Status -eq 'Pass' -or $steps.Port.Status -eq 'Pass')) {
             $steps.Gateway.Status = 'Warning'
             $steps.Gateway.Detail += ' Traffic still goes through it: the gateway probably blocks ping.'
             $steps.Gateway.Diagnosis = $null
@@ -394,6 +401,18 @@ function Test-NetworkHealth {
             $steps.Internet.Status = 'Warning'
             $steps.Internet.Detail += ' The TCP test succeeded: ping is probably filtered on the way out.'
             $steps.Internet.Diagnosis = $null
+        }
+
+        # --- Named adapter without the best default route: the traffic left by another one --
+        if ($otherRoute) {
+            foreach ($key in 'Internet', 'Port') {
+                if ($steps[$key].Status -eq 'Pass') {
+                    $steps[$key].Status = 'Warning'
+                }
+                if ($steps[$key].Status -ne 'Skipped') {
+                    $steps[$key].Detail += " The default route goes through $($otherRoute.InterfaceAlias): this does not test $($adapter.Name)."
+                }
+            }
         }
     }
 

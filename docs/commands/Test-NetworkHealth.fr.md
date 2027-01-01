@@ -145,6 +145,9 @@ Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
 ```
 
+> [!IMPORTANT]
+> Avec `-InterfaceAlias`, le lien, l'adresse et la passerelle sont ceux de la carte nommée. Windows envoie quand même les étapes 4 et 6 par la meilleure route par défaut, généralement le câble. Quand cette route appartient à une autre carte, ces deux étapes sont au mieux un `Warning`, `Detail` nomme la carte réellement utilisée, et une passerelle muette reste un `Fail`. Pour un test complet du Wi-Fi, débranchez le câble et relancez la commande.
+
 Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de fichiers) · `3389` RDP · `9100` et `631` impression (brute et IPP) · `5060` SIP sur TCP. Un test TCP ne peut pas tester les services UDP comme les requêtes DNS ou l'audio de la VoIP.
 
 ## Choix de conception
@@ -164,7 +167,7 @@ Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de f
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, un nom qui n'existe pas, un ou tous les serveurs DNS muets, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée avec et sans cette route, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, un nom qui n'existe pas, un ou tous les serveurs DNS muets, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
 
 ---
 

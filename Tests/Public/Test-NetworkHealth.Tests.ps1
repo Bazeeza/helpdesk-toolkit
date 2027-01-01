@@ -20,8 +20,8 @@ BeforeAll {
             )
             # Returned in the wrong order on purpose: the command sorts by metric
             Routes     = @(
-                [pscustomobject]@{ ifIndex = 12; NextHop = '192.0.2.129'; RouteMetric = 0; InterfaceMetric = 50 }
-                [pscustomobject]@{ ifIndex = 7; NextHop = '192.0.2.1'; RouteMetric = 0; InterfaceMetric = 25 }
+                [pscustomobject]@{ ifIndex = 12; InterfaceAlias = 'Wi-Fi'; NextHop = '192.0.2.129'; RouteMetric = 0; InterfaceMetric = 50 }
+                [pscustomobject]@{ ifIndex = 7; InterfaceAlias = 'Ethernet'; NextHop = '192.0.2.1'; RouteMetric = 0; InterfaceMetric = 25 }
             )
             Addresses  = @{
                 7  = @([pscustomobject]@{ IPAddress = '192.0.2.25'; PrefixLength = 24; PrefixOrigin = 'Dhcp' })
@@ -152,6 +152,25 @@ Describe 'Test-NetworkHealth' {
             $result.InterfaceAlias | Should -Be 'Wi-Fi'
             $result.IPv4Address | Should -Be '192.0.2.140'
             $result.DefaultGateway | Should -Be '192.0.2.129'
+        }
+
+        It 'does not claim that the named adapter reaches the Internet when the default route uses another one' {
+            $result = Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
+            ($result.Checks | ForEach-Object { $_.Status }) -join ',' | Should -Be 'Pass,Pass,Pass,Warning,Pass,Warning'
+            $result.Checks[3].Detail | Should -BeLike '*default route goes through Ethernet*does not test Wi-Fi.'
+            $result.Checks[5].Detail | Should -BeLike '*does not test Wi-Fi.'
+        }
+
+        It 'does not excuse a silent gateway with traffic that left by another adapter' {
+            $script:net.Ping = @('192.0.2.1', '1.1.1.1')
+            $result = Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
+            $result.Checks[2].Status | Should -Be 'Fail'
+            $result.FailedStep | Should -Be 'Gateway'
+        }
+
+        It 'passes the six steps when the named adapter also has the best default route' {
+            $result = Test-NetworkHealth -InterfaceAlias 'Ethernet'
+            $result.Checks | ForEach-Object { $_.Status | Should -Be 'Pass' }
         }
 
         It 'writes an ObjectNotFound error for an unknown adapter and returns nothing' {

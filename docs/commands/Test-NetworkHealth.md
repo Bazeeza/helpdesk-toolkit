@@ -145,6 +145,9 @@ Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
 ```
 
+> [!IMPORTANT]
+> With `-InterfaceAlias`, the link, the address and the gateway are those of the named adapter. Windows still sends steps 4 and 6 through the best default route, usually the cable. When that route belongs to another adapter, these two steps are a `Warning` at best, `Detail` names the adapter really used, and a silent gateway stays a `Fail`. For a complete test of the Wi-Fi, unplug the cable and run the command again.
+
 Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) · `3389` RDP · `9100` and `631` printing (raw and IPP) · `5060` SIP over TCP. A TCP test cannot test UDP services such as DNS queries or VoIP audio.
 
 ## Design choices
@@ -164,7 +167,7 @@ Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) ·
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, a name that does not exist, one or all DNS servers silent, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter with and without that route, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, a name that does not exist, one or all DNS servers silent, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
 
 ---
 
