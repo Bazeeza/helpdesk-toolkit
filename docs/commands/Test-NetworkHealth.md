@@ -74,7 +74,7 @@ flowchart TD
 | `Pass` | The layer works. |
 | `Fail` | The layer does not work. The first `Fail` gives `FailedStep` and `Diagnosis`. |
 | `Warning` | A ping did not come back, but a higher test proved that traffic goes through: the gateway or a firewall drops ping on purpose. Not counted as a failure. |
-| `Skipped` | A lower layer makes the test meaningless: no link, no valid address, or a name that cannot be resolved while DNS fails. |
+| `Skipped` | A lower layer makes the test meaningless: no link, no valid address, or a name that cannot be resolved while DNS fails. Step 3 is also skipped when the default route has no next hop (`0.0.0.0`), as with some VPN connections: there is no gateway to ping, and it is not a fault. |
 
 Unlike the decision flow above, steps 3 to 6 all run once the computer has a valid address. A gateway that ignores ping is common, so stopping at step 3 would hide a working Internet connection. The command runs every test, then turns the failed ping into a `Warning` when step 4 or step 6 succeeded.
 
@@ -90,7 +90,7 @@ Type name: `HelpdeskToolkit.NetworkHealth`.
 | `MacAddress` | String | Physical address of the adapter |
 | `IPv4Address`, `PrefixLength` | String, Int32 | Address of the adapter; an APIPA address is shown when it is the only one |
 | `AddressSource` | String | `Dhcp`, `Manual` (static) or `WellKnown` (APIPA) |
-| `DefaultGateway` | String | Next hop of the default route of the adapter |
+| `DefaultGateway` | String | Next hop of the default route of the adapter; empty when there is no default route, or when it has no next hop |
 | `DnsServers` | String[] | IPv4 DNS servers configured on the adapter |
 | `Healthy` | Boolean | `True` when no step failed (warnings allowed) |
 | `FailedStep` | String | Name of the first step that failed, empty when healthy |

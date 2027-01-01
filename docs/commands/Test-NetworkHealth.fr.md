@@ -74,7 +74,7 @@ flowchart TD
 | `Pass` | La couche fonctionne. |
 | `Fail` | La couche ne fonctionne pas. Le premier `Fail` donne `FailedStep` et `Diagnosis`. |
 | `Warning` | Un ping n'est pas revenu, mais un test de niveau supérieur a prouvé que le trafic passe : la passerelle ou un pare-feu bloque le ping volontairement. Pas compté comme un échec. |
-| `Skipped` | Une couche inférieure rend le test inutile : pas de lien, pas d'adresse valide, ou un nom impossible à résoudre alors que le DNS échoue. |
+| `Skipped` | Une couche inférieure rend le test inutile : pas de lien, pas d'adresse valide, ou un nom impossible à résoudre alors que le DNS échoue. L'étape 3 est aussi ignorée quand la route par défaut n'a pas de prochain saut (`0.0.0.0`), comme avec certaines connexions VPN : il n'y a aucune passerelle à pinguer, et ce n'est pas une panne. |
 
 Contrairement au schéma de décision ci-dessus, les étapes 3 à 6 s'exécutent toutes dès que l'ordinateur a une adresse valide. Une passerelle qui ignore le ping est courante : s'arrêter à l'étape 3 cacherait une connexion Internet fonctionnelle. La commande exécute tous les tests, puis transforme le ping échoué en `Warning` quand l'étape 4 ou l'étape 6 a réussi.
 
@@ -90,7 +90,7 @@ Nom du type : `HelpdeskToolkit.NetworkHealth`.
 | `MacAddress` | String | Adresse physique de la carte |
 | `IPv4Address`, `PrefixLength` | String, Int32 | Adresse de la carte ; une adresse APIPA est affichée quand c'est la seule |
 | `AddressSource` | String | `Dhcp`, `Manual` (statique) ou `WellKnown` (APIPA) |
-| `DefaultGateway` | String | Prochain saut de la route par défaut de la carte |
+| `DefaultGateway` | String | Prochain saut de la route par défaut de la carte ; vide quand il n'y a pas de route par défaut, ou quand elle n'a pas de prochain saut |
 | `DnsServers` | String[] | Serveurs DNS IPv4 configurés sur la carte |
 | `Healthy` | Boolean | `True` quand aucune étape n'a échoué (avertissements permis) |
 | `FailedStep` | String | Nom de la première étape qui a échoué, vide quand tout va bien |

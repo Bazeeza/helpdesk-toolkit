@@ -21,7 +21,9 @@ function Test-NetworkHealth {
         failed and a short diagnosis to copy in the ticket.
 
         A step is Skipped when a lower layer makes it meaningless: without a
-        link or without a valid address, the next tests cannot pass. A ping
+        link or without a valid address, the next tests cannot pass. The
+        Gateway step is also Skipped when the default route has no next hop,
+        as with some VPN connections: there is no gateway to ping. A ping
         that fails is reported as a Warning instead of a Fail when a higher
         test succeeds through the same path, because many gateways and
         firewalls drop ping on purpose.
@@ -198,6 +200,7 @@ function Test-NetworkHealth {
     $prefixLength = $null
     $addressSource = $null
     $gateway = $null
+    $directRoute = $false
     $dnsServers = @()
     $apipaAddress = $null
     if ($adapter) {
@@ -214,9 +217,13 @@ function Test-NetworkHealth {
             $addressSource = [string]$shownAddress.PrefixOrigin
         }
 
-        # A next hop of 0.0.0.0 is an on-link route, not a gateway
+        # A next hop of 0.0.0.0 is an on-link route, not a gateway: traffic
+        # goes straight into the adapter, as with some VPN clients
         $route = $defaultRoutes | Where-Object { $_.ifIndex -eq $adapter.ifIndex } | Select-Object -First 1
-        if ($route -and $route.NextHop -and $route.NextHop -ne '0.0.0.0') {
+        if ($route -and $route.NextHop -eq '0.0.0.0') {
+            $directRoute = $true
+        }
+        elseif ($route -and $route.NextHop) {
             $gateway = $route.NextHop
         }
 
@@ -273,7 +280,11 @@ function Test-NetworkHealth {
     if ($addressReady) {
         # --- Step 3: gateway ----------------------------------------------------------------
         Write-Verbose -Message 'Step 3: default gateway'
-        if (-not $gateway) {
+        if ($directRoute) {
+            # Stays Skipped: there is nothing to ping, and it is not a fault
+            $steps.Gateway.Detail = "No gateway to ping: the default route goes directly through $($adapter.Name), as with some VPN connections."
+        }
+        elseif (-not $gateway) {
             $steps.Gateway.Status = 'Fail'
             $steps.Gateway.Detail = 'No default gateway.'
             $steps.Gateway.Diagnosis = 'Local network: no route outside the subnet. Check the router option of the DHCP scope or the static gateway.'

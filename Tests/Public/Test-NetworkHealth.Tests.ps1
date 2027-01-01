@@ -265,6 +265,20 @@ Describe 'Test-NetworkHealth' {
     }
 
     Context 'Gateway and Internet' {
+        It 'does not report a fault when the default route of a VPN has no next hop' {
+            $script:net.Adapters += [pscustomobject]@{ Name = 'Example VPN'; InterfaceDescription = 'Example Tunnel'; ifIndex = 20; Status = 'Up'; LinkSpeed = '100 Gbps'; MacAddress = ''; HardwareInterface = $false }
+            $script:net.Routes += [pscustomobject]@{ ifIndex = 20; NextHop = '0.0.0.0'; RouteMetric = 0; InterfaceMetric = 5 }
+            $script:net.Addresses[20] = @([pscustomobject]@{ IPAddress = '198.51.100.7'; PrefixLength = 32; PrefixOrigin = 'Manual' })
+            $result = Test-NetworkHealth
+
+            $result.InterfaceAlias | Should -Be 'Example VPN'
+            $result.DefaultGateway | Should -BeNullOrEmpty
+            $result.Checks[2].Status | Should -Be 'Skipped'
+            $result.Checks[2].Detail | Should -BeLike 'No gateway to ping*Example VPN*'
+            $result.Healthy | Should -BeTrue
+            $result.FailedStep | Should -BeNullOrEmpty
+        }
+
         It 'reports a Warning, not a Fail, when only the gateway ignores ping' {
             $script:net.Ping = @('1.1.1.1')
             $result = Test-NetworkHealth
