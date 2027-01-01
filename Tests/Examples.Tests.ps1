@@ -57,8 +57,8 @@ Describe 'New-SampleReport.ps1' {
         $html | Should -BeLike '<!DOCTYPE html>*'
     }
 
-    It 'contains the four sections' {
-        foreach ($id in 'system', 'network', 'disk', 'software') {
+    It 'contains the six sections' {
+        foreach ($id in 'system', 'network', 'disk', 'restart', 'crashes', 'software') {
             $html | Should -Match ('<section id="{0}"' -f $id)
         }
     }
@@ -98,6 +98,13 @@ Describe 'Export-SoftwareInventory.ps1' {
     It 'writes nothing with -WhatIf' {
         $target = Join-Path -Path $TestDrive -ChildPath 'software.csv'
         & (Join-Path -Path $examples -ChildPath 'Export-SoftwareInventory.ps1') -Path $target -WhatIf
+        $target | Should -Not -Exist
+    }
+
+    It 'warns and writes no file when no program matches' {
+        $target = Join-Path -Path $TestDrive -ChildPath 'nothing.csv'
+        $warnings = & (Join-Path -Path $examples -ChildPath 'Export-SoftwareInventory.ps1') -Path $target -Name 'No-Such-Program-Example-*' 3>&1
+        "$warnings" | Should -BeLike "No installed program matches 'No-Such-Program-Example-*"
         $target | Should -Not -Exist
     }
 

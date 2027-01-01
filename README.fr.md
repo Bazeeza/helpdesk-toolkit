@@ -18,7 +18,7 @@
   <br>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/ci.yml?branch=main&style=flat-square&label=CI" alt="État de la CI"/></a>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/markdown.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/markdown.yml?branch=main&style=flat-square&label=Markdown" alt="État de la CI Markdown"/></a>
-  <a href="CHANGELOG.fr.md"><img src="https://img.shields.io/badge/Version-1.1.0-ffb454?style=flat-square" alt="Version 1.1.0"/></a>
+  <a href="CHANGELOG.fr.md"><img src="https://img.shields.io/badge/Version-1.2.0-ffb454?style=flat-square" alt="Version 1.2.0"/></a>
 </p>
 
 | Élément | Contenu |
@@ -27,7 +27,7 @@
 | Technologies | Windows PowerShell 5.1 et PowerShell 7, CIM, registre Windows, journaux d'événements Windows, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
 | Niveau | Intermédiaire |
 | Contenu | Un module PowerShell de huit commandes avec leur aide dans le terminal, une page de référence par commande, des scripts d'exemple pour les billets courants, des tests Pester et des captures faites à partir de données fictives |
-| Statut | Stable : version 1.1.0 publiée le 2026-12-16 (1.0.0 le 2026-11-09), chaque changement dans le [journal des modifications](CHANGELOG.fr.md) |
+| Statut | Stable : version 1.2.0 publiée le 2027-01-01 (1.1.0 le 2026-12-16, 1.0.0 le 2026-11-09), chaque changement dans le [journal des modifications](CHANGELOG.fr.md) |
 | Lire en premier | [Démarrage rapide](#démarrage-rapide), puis le [tableau des commandes](#commandes) |
 
 > [!NOTE]
@@ -133,7 +133,7 @@ Get-CrashHistory -Days 30 | Select-Object -ExpandProperty Reasons
 Get-CrashHistory | Select-Object -ExpandProperty TopApplications
 ```
 
-`Unstable` veut dire que Windows a redémarré sans arrêt propre : un code d'arrêt non nul était un écran bleu, un code nul fait penser à une perte de courant, à un arrêt forcé ou à un gel. `ApplicationIssues` veut dire que seuls des programmes ont planté ou cessé de répondre. La commande lit les journaux Système et Application sans droits d'administrateur, ne garde que le nom et la version des programmes, et n'efface jamais un journal. Événements, statuts et étapes suivantes : [docs/commands/Get-CrashHistory.fr.md](docs/commands/Get-CrashHistory.fr.md).
+`Unstable` veut dire que Windows a redémarré sans arrêt propre : un code d'arrêt non nul était un écran bleu, un code nul fait penser à une perte de courant, à un arrêt forcé ou à un gel. `ApplicationIssues` veut dire que seuls des programmes ont planté ou cessé de répondre. `Unknown` veut dire qu'un journal n'a pas pu être lu ou ne remonte pas assez loin pour affirmer que rien ne s'est passé. La commande lit les journaux Système et Application sans droits d'administrateur, ne garde que le nom et la version des programmes, et n'efface jamais un journal. Événements, statuts et étapes suivantes : [docs/commands/Get-CrashHistory.fr.md](docs/commands/Get-CrashHistory.fr.md).
 
 ### « Je n'ai pas Internet » : Test-NetworkHealth
 
@@ -148,7 +148,7 @@ Test-NetworkHealth | Select-Object -ExpandProperty Checks
 Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 ```
 
-Le résultat nomme la première couche en échec (`FailedStep`) et ce qu'elle signifie (`Diagnosis`), par exemple *problème DHCP* pour une adresse en `169.254.x.x`. Une passerelle qui ignore le ping est signalée en `Warning` quand le trafic passe quand même. Étapes, statuts et choix de conception : [docs/commands/Test-NetworkHealth.fr.md](docs/commands/Test-NetworkHealth.fr.md).
+Le résultat nomme la première couche en échec (`FailedStep`) et ce qu'elle signifie (`Diagnosis`), par exemple *problème DHCP* pour une adresse en `169.254.x.x`. Une passerelle qui ignore le ping est signalée en `Warning` quand le trafic passe quand même, tout comme un serveur DNS muet alors qu'un autre répond. Étapes, statuts et choix de conception : [docs/commands/Test-NetworkHealth.fr.md](docs/commands/Test-NetworkHealth.fr.md).
 
 ### « Est-ce installé, quelle version ? » : Get-InstalledSoftware
 

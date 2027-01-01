@@ -13,7 +13,7 @@ It answers "my computer restarts by itself" and "this program keeps closing" wit
 > - Read-only, without administrator rights, on the local computer.
 > - Four kinds of events are read: unexpected restarts (41), unexpected shutdowns (6008), application crashes (1000) and application hangs (1002).
 > - A restart with a non-zero stop code was a blue screen; a zero code points to a power loss, a forced power off or a freeze.
-> - A log that cannot be read gives `Unknown`, never `Stable`.
+> - A log that cannot be read, or that starts after the first day of the period, gives `Unknown`, never `Stable`.
 > - Only the name and version of a program are kept: the paths are left out.
 
 ## Syntax
@@ -36,7 +36,7 @@ flowchart TB
     SYS -->|"yes"| UNST["Unstable"]
     SYS -->|"no"| APP{"Event 1000 or 1002<br/>in the Application log?"}
     APP -->|"yes"| APPI["ApplicationIssues"]
-    APP -->|"no"| READ{"Both logs<br/>could be read?"}
+    APP -->|"no"| READ{"Both logs readable and<br/>covering the whole period?"}
     READ -->|"no"| UNK["Unknown"]
     READ -->|"yes"| STB["Stable"]
 
@@ -59,6 +59,8 @@ flowchart TB
 
 > [!TIP]
 > **Stop code 0 on every event 41?** Microsoft explains that a zero bug check code can point to a power supply problem, while a non-zero code is the stop error written before the restart ([Microsoft Learn, Advanced troubleshooting for Event ID 41](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart)). Ask whether the computer was unplugged, or the power button held down.
+>
+> The same page says that an event 41 logged after someone pressed and held the power button has a non-zero `PowerButtonTimestamp`. The command reads it: the detail of the event becomes `Restarted after the power button was held down`, and `Reasons` counts these restarts. Then ask **why** the user forced the restart: the real problem is often a freeze.
 
 ## Output
 
@@ -70,6 +72,7 @@ Type name: `HelpdeskToolkit.CrashHistory`. One object for the computer.
 | `Days`, `Since` | Int32, DateTime | The period read: number of days, and its first day at midnight |
 | `Status` | String | `Stable`, `Unknown`, `ApplicationIssues` or `Unstable` |
 | `Reasons` | String[] | One line per finding or unreadable source, ready to paste in the ticket |
+| `PeriodCovered` | Boolean | `True` when both logs could be read and go back to the first day; otherwise `Reasons` says why |
 | `UnexpectedRestartCount` | Int32 | Number of events 41; empty when the log could not be read |
 | `UnexpectedShutdownCount` | Int32 | Number of events 6008; empty when the log could not be read |
 | `ApplicationCrashCount` | Int32 | Number of events 1000; empty when the log could not be read |
@@ -125,7 +128,7 @@ The section of [`Export-HelpdeskReport`](Export-HelpdeskReport.md) covers the la
 | `Unstable` with a stop code | Note the code in the ticket and search it in the [list of bug check codes](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2). Check the drivers and updates installed just before the first event, then escalate with the dates. |
 | `Unstable` with code 0 | Ask whether the computer was unplugged, the battery drained or the power button held down. If not, check the power supply and the temperature, then escalate. |
 | `ApplicationIssues` | Look at `TopApplications`: one program crashing again and again points to that program (update, repair, reinstall), many programs point to the computer. Compare the dates with an update or an installation. |
-| `Unknown` | Read `Reasons`: it names the source that could not be read. Do not conclude that nothing crashed. |
+| `Unknown` | Read `Reasons`: it names the source that could not be read, or the date of the oldest event of a log that is too short. Do not conclude that nothing crashed. For a short log, write "nothing since that date" in the ticket, or use a smaller `-Days`. |
 | `Stable` | No unexpected restart and no crash recorded in the period. Run [`Get-PendingReboot`](Get-PendingReboot.md) and [`Get-DiskHealth`](Get-DiskHealth.md), or widen the period with `-Days`. |
 
 ## Design choices
@@ -135,13 +138,14 @@ The section of [`Export-HelpdeskReport`](Export-HelpdeskReport.md) covers the la
 | Events 41 and 6008 are counted apart | One incident often writes both, a few seconds apart at the next start. Adding them would double the incidents. |
 | The log is opened before it is read | `Get-WinEvent` can answer "no events" for a log that the user is not allowed to read. The private helper `Get-EventLogRecord` opens the log with `-ListLog` first: a refused access becomes `Unknown`, an empty log stays an empty result. |
 | "No events" is not an error | `Get-WinEvent` reports an empty result as an error. The helper turns it into an empty array, so that only real failures reach the `Unknown` status. |
+| The oldest event of each log is checked | A log has a maximum size, and it can be cleared. If the System log starts yesterday, "no unexpected restart in 14 days" is not proven. The private helper `Get-EventLogStart` reads that single event, so the check costs little. |
 | Only names and versions are kept | The events also contain the full path of the program and of the module, often under the profile of the user. The program name is enough for the ticket. |
 | The period starts at midnight | `-Days 1` then means "today and yesterday", the same answer at 9:00 and at 17:00. |
 | It never clears a log | A diagnostic command must leave the evidence in place for the next technician. |
 
 ## Tests
 
-[`Tests/Public/Get-CrashHistory.Tests.ps1`](../../Tests/Public/Get-CrashHistory.Tests.ps1) replaces the event log helper with fictitious events: nothing found, a power loss, a blue screen with its stop code, events 41 and 6008 of the same incident, crashes and hangs of several programs, the ranking of the programs, no path in the result, a refused access, a period out of range and an event with fewer properties than expected. [`Get-EventLogRecord`](../../Tests/Private/Get-EventLogRecord.Tests.ps1) is tested with a mocked `Get-WinEvent`, including its "no events" error and a refused access.
+[`Tests/Public/Get-CrashHistory.Tests.ps1`](../../Tests/Public/Get-CrashHistory.Tests.ps1) replaces the event log helper with fictitious events: nothing found, a log shorter than the period, a cleared log, a power loss, a power button held down, a blue screen with its stop code, events 41 and 6008 of the same incident, crashes and hangs of several programs, the ranking of the programs, no path in the result, a refused access, a period out of range and an event with fewer properties than expected. [`Get-EventLogRecord`](../../Tests/Private/Get-EventLogRecord.Tests.ps1) is tested with a mocked `Get-WinEvent`, including its "no events" error and a refused access.
 
 ---
 

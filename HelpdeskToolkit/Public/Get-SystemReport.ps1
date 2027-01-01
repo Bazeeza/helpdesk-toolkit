@@ -145,7 +145,13 @@ function Get-SystemReport {
                     }
                     # Readable in the list view of the report: "C: 120.5 GB free of 476.33 GB (25.3 %)"
                     $disk | Add-Member -MemberType ScriptMethod -Name 'ToString' -Force -Value {
-                        '{0} {1} free of {2} ({3} %)' -f $this.Drive, $this.Free, $this.Size, $this.FreePercent
+                        if ($null -eq $this.FreePercent) {
+                            "$($this.Drive) size not reported"
+                        }
+                        else {
+                            # Double quotes, not -f: the percentage keeps a dot on a French workstation
+                            "$($this.Drive) $($this.Free) free of $($this.Size) ($($this.FreePercent) %)"
+                        }
                     }
                     $disk
                 }
@@ -166,9 +172,11 @@ function Get-SystemReport {
                 $uptime = [timespan]::Zero
             }
 
-            # Some virtual machines and home-built computers have no serial number
+            # Some virtual machines and home-built computers have no serial number,
+            # or a filler text that the manufacturer of the board left there
             $serialNumber = $null
-            if ($bios.SerialNumber -and $bios.SerialNumber.Trim()) {
+            $fillerText = '^(To be filled by O\.?E\.?M\.?|Default string|System Serial Number|Not Specified|None|0+)$'
+            if ($bios.SerialNumber -and $bios.SerialNumber.Trim() -and $bios.SerialNumber.Trim() -notmatch $fillerText) {
                 $serialNumber = $bios.SerialNumber.Trim()
             }
 

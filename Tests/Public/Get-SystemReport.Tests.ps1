@@ -127,6 +127,18 @@ Describe 'Get-SystemReport' {
             $report.Disks[1].ToString() | Should -Be 'D: 256 GB free of 1 TB (25 %)'
         }
 
+        It 'writes the percentage of a disk with a dot on a French workstation too' {
+            $thread = [System.Threading.Thread]::CurrentThread
+            $previous = $thread.CurrentCulture
+            try {
+                $thread.CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('fr-CA')
+                $report.Disks[0].ToString() | Should -Be 'C: 100 GB free of 465.76 GB (21.5 %)'
+            }
+            finally {
+                $thread.CurrentCulture = $previous
+            }
+        }
+
         It 'computes the uptime from the clock of the queried computer' {
             $report.LastBootTime | Should -Be ([datetime]'2026-11-01T08:00:00')
             $report.Uptime | Should -Be (New-TimeSpan -Days 3 -Hours 2 -Minutes 30)
@@ -155,9 +167,31 @@ Describe 'Get-SystemReport' {
             (Get-SystemReport).SerialNumber | Should -BeNullOrEmpty
         }
 
+        It 'returns no serial number when the firmware only has the filler text "<Text>"' -ForEach @(
+            @{ Text = 'To be filled by O.E.M.' }
+            @{ Text = 'Default string' }
+            @{ Text = 'System Serial Number' }
+            @{ Text = '00000000' }
+        ) {
+            $script:fake.Bios.SerialNumber = $Text
+            (Get-SystemReport).SerialNumber | Should -BeNullOrEmpty
+        }
+
+        It 'keeps a real serial number that only contains a filler word' {
+            $script:fake.Bios.SerialNumber = 'NONE-EXAMPLE-100'
+            (Get-SystemReport).SerialNumber | Should -Be 'NONE-EXAMPLE-100'
+        }
+
         It 'returns an empty disk list when there is no fixed disk' {
             $script:fake.Disks = @()
             @((Get-SystemReport).Disks) | Should -HaveCount 0
+        }
+
+        It 'says that the size is not reported instead of showing a full disk of 0 B' {
+            $script:fake.Disks = @([pscustomobject]@{ DeviceID = 'E:'; VolumeName = $null; FileSystem = $null; Size = $null; FreeSpace = $null })
+            $disk = @((Get-SystemReport).Disks)[0]
+            $disk.FreePercent | Should -BeNullOrEmpty
+            $disk.ToString() | Should -Be 'E: size not reported'
         }
 
         It 'never returns a negative uptime' {

@@ -24,9 +24,9 @@ helpdesk-toolkit/
 │   ├── HelpdeskToolkit.Types.ps1xml  Vue par défaut des objets de rapport dans la console
 │   ├── Public/                   Une commande exportée par fichier, nom du fichier = nom de la commande
 │   └── Private/                  Fonctions internes, jamais exportées (ConvertFrom-StorageCode, ConvertTo-InstallDate,
-│                                 Format-ByteSize, Format-Uptime, Get-EventLogRecord, Get-RegistryKeyState,
+│                                 Format-ByteSize, Format-Uptime, Get-EventLogRecord, Get-EventLogStart, Get-RegistryKeyState,
 │                                 Get-StorageReliability, Get-TempFileCandidate, Get-TempLocation, Get-UninstallRegistryEntry,
-│                                 Test-IcmpEcho, Test-TcpPort)
+│                                 Test-DnsServer, Test-IcmpEcho, Test-PathWithoutLink, Test-TcpPort)
 │                                 et les constructeurs du rapport HTML (ConvertTo-HtmlText, ConvertTo-ReportHtml,
 │                                 ConvertTo-ReportTable, ConvertTo-StatusBadge, Get-ReportStatusLevel, Get-ReportStyleSheet)
 ├── Tests/
@@ -83,6 +83,8 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 | **Les données manquantes sont signalées, pas cachées** | Sans élévation, Windows ne retourne aucun compteur de fiabilité des disques et aucune erreur. `Get-DiskHealth` définit `ReliabilityAvailable = False` au lieu de signaler zéro erreur qui n'a jamais été lue, et son statut est au moins `Unknown` quand aucun disque physique ne peut être lu. |
 | **Une clé absente n'est pas un accès refusé** | Windows signale certains états par la seule présence d'une clé. `Get-RegistryKeyState` retourne `Exists = False` pour une clé absente, mais lève une erreur pour une clé illisible : `Get-PendingReboot` indique alors `Unknown` au lieu d'annoncer que rien n'est en attente. |
 | **Un journal vide n'est pas un journal illisible** | `Get-WinEvent` signale « aucun événement » par une erreur, et peut donner la même réponse pour un journal que l'utilisateur n'a pas le droit de lire. `Get-EventLogRecord` ouvre d'abord le journal avec `-ListLog`, puis ne transforme que l'erreur « aucun événement » en tableau vide : `Get-CrashHistory` indique alors `Unknown` au lieu d'annoncer un ordinateur stable. |
+| **Un journal court ne prouve pas une période calme** | Un journal d'événements a une taille maximale et peut être effacé. `Get-EventLogStart` lit la date du plus ancien événement, et `Get-CrashHistory` indique `Unknown` quand un journal commence après le premier jour de la période, avec la date dans les raisons. |
+| **Une réussite doit venir de ce que l'on teste** | Un nom résolu peut venir du cache alors qu'un serveur DNS est mort, et un ping demandé pour la carte Wi-Fi peut partir par le câble. `Test-NetworkHealth` interroge chaque serveur DNS directement et donne un `Warning`, pas un `Pass`, quand la route par défaut appartient à une autre carte. |
 | **Collecter, puis afficher** | `Export-HelpdeskReport` ne fait qu'appeler les commandes publiques et écrire le fichier ; `ConvertTo-ReportHtml` ne fait que transformer des objets en HTML. La page peut donc être testée avec des résultats fictifs, et les commandes continuent de retourner des objets au lieu de texte formaté. |
 | **Toute valeur venant du poste est non fiable** | Les noms de programmes, les étiquettes et les messages d'erreur sont encodés en HTML à un seul endroit, `ConvertTo-HtmlText`, et la page interdit les scripts avec une Content-Security-Policy (voir [plus bas](#le-rapport-html)). |
 | **Les tests et les exemples utilisent des valeurs de documentation** | Postes fictifs (`PC-EXAMPLE01`), la plage d'adresses `192.0.2.0/24` (RFC 5737) et le bloc MAC `00-00-5E-00-53-xx` (RFC 7042) : aucun vrai numéro de série, aucune vraie adresse ni aucun vrai nom d'hôte ne se retrouve dans le dépôt. |
@@ -91,7 +93,7 @@ Un fichier qui ne se charge pas arrête l'importation avec son nom dans le messa
 
 ## Commandes
 
-Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes, et la version 1.1.0 ajoute deux commandes sans les modifier.
+Le module est construit une commande à la fois, chacune avec ses tests et sa documentation. Le [CHANGELOG](../CHANGELOG.fr.md) consigne chaque version ; la version 1.0.0 fige les noms, les paramètres et les propriétés de sortie des six premières commandes, et la version 1.1.0 ajoute deux commandes sans les modifier. La version 1.2.0 n'ajoute aucune commande : elle corrige des résultats qui en disaient plus que ce qui avait été testé, et ajoute la propriété `PeriodCovered` à `Get-CrashHistory`.
 
 | Commande | Rôle | Depuis |
 |---|---|---|
@@ -120,6 +122,7 @@ Le module est construit une commande à la fois, chacune avec ses tests et sa do
 | Confirmation par défaut | `ConfirmImpact = 'High'` est égal à la valeur par défaut de `$ConfirmPreference` : PowerShell demande donc avant chaque emplacement. `-Confirm:$false` est un choix explicite, pour les scripts. |
 | Aucun chemin libre | Deux emplacements fixes (`User`, `Windows`) résolus par une fonction interne. Le chemin résolu doit aussi passer cinq vérifications : absolu, pas une racine de lecteur, pas un dossier système ou de profil, dans un dossier `Temp`, existant. |
 | Aucun lien suivi | Le parcours des dossiers vérifie l'attribut `ReparsePoint` et n'entre jamais dans une jonction ou un lien symbolique. |
+| Deuxième vérification avant chaque suppression | La liste peut être vieille quand le technicien confirme. `Clear-TempFiles` relit les dates juste avant chaque suppression, et `Test-PathWithoutLink` vérifie qu'aucun dossier du chemin n'est devenu une jonction. |
 | Fichiers récents et occupés conservés | Seuls les fichiers créés et modifiés avant la limite d'âge sont supprimés ; un fichier en cours d'utilisation est ignoré et compté. |
 
 Ses tests créent de vrais fichiers dans le `TestDrive` de Pester et vérifient chaque protection, y compris une jonction qui pointe vers un dossier situé hors du dossier temporaire. Détails dans [la page de la commande](commands/Clear-TempFiles.fr.md#choix-de-conception).

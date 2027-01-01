@@ -73,10 +73,17 @@ flowchart TD
 |---|---|
 | `Pass` | The layer works. |
 | `Fail` | The layer does not work. The first `Fail` gives `FailedStep` and `Diagnosis`. |
-| `Warning` | A ping did not come back, but a higher test proved that traffic goes through: the gateway or a firewall drops ping on purpose. Not counted as a failure. |
-| `Skipped` | A lower layer makes the test meaningless: no link, no valid address, or a name that cannot be resolved while DNS fails. |
+| `Warning` | A ping did not come back, but a higher test proved that traffic goes through: the gateway or a firewall drops ping on purpose. In step 5, the name was resolved but at least one DNS server of the adapter stays silent; `Detail` names it. Not counted as a failure. |
+| `Skipped` | A lower layer makes the test meaningless: no link, no valid address, or a name that cannot be resolved while DNS fails. Step 3 is also skipped when the default route has no next hop (`0.0.0.0`), as with some VPN connections: there is no gateway to ping, and it is not a fault. |
 
 Unlike the decision flow above, steps 3 to 6 all run once the computer has a valid address. A gateway that ignores ping is common, so stopping at step 3 would hide a working Internet connection. The command runs every test, then turns the failed ping into a `Warning` when step 4 or step 6 succeeded.
+
+### When step 5 fails
+
+| Diagnosis starts with | What happened | What to do |
+|---|---|---|
+| `Name problem` | The server answered, and said that the name does not exist | Check the spelling; for an internal name, connect the VPN or use the internal DNS server |
+| `DNS problem` | No server configured, no answer, or an answer without an IP address | Compare with `nslookup <name> 1.1.1.1`, then escalate the configured DNS server |
 
 ## Output
 
@@ -90,11 +97,11 @@ Type name: `HelpdeskToolkit.NetworkHealth`.
 | `MacAddress` | String | Physical address of the adapter |
 | `IPv4Address`, `PrefixLength` | String, Int32 | Address of the adapter; an APIPA address is shown when it is the only one |
 | `AddressSource` | String | `Dhcp`, `Manual` (static) or `WellKnown` (APIPA) |
-| `DefaultGateway` | String | Next hop of the default route of the adapter |
+| `DefaultGateway` | String | Next hop of the default route of the adapter; empty when there is no default route, or when it has no next hop |
 | `DnsServers` | String[] | IPv4 DNS servers configured on the adapter |
 | `Healthy` | Boolean | `True` when no step failed (warnings allowed) |
 | `FailedStep` | String | Name of the first step that failed, empty when healthy |
-| `Diagnosis` | String | What the failure means and what to do next |
+| `Diagnosis` | String | What the failure means and what to do next; without a failure, the steps with a warning to read first |
 | `Checks` | Object[] | Six `HelpdeskToolkit.NetworkHealth.Check` objects: `Step`, `Name`, `Status`, `Detail`, `Diagnosis` |
 | `CollectedAt` | DateTime | Time of the test |
 
@@ -138,6 +145,9 @@ Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
 ```
 
+> [!IMPORTANT]
+> With `-InterfaceAlias`, the link, the address and the gateway are those of the named adapter. Windows still sends steps 4 and 6 through the best default route, usually the cable. When that route belongs to another adapter, these two steps are a `Warning` at best, `Detail` names the adapter really used, and a silent gateway stays a `Fail`. For a complete test of the Wi-Fi, unplug the cable and run the command again.
+
 Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) · `3389` RDP · `9100` and `631` printing (raw and IPP) · `5060` SIP over TCP. A TCP test cannot test UDP services such as DNS queries or VoIP audio.
 
 ## Design choices
@@ -147,6 +157,7 @@ Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) ·
 | .NET `Ping` class instead of `Test-Connection` | `Test-Connection` changed its parameters and its output in PowerShell 7. The .NET class gives the same result in 5.1 and 7, with a timeout per reply. |
 | TCP connect with a timeout instead of `Test-NetConnection -Port` | `Test-NetConnection` also pings the host and can wait about 20 seconds before it reports a filtered port. The command answers in about one second per test. |
 | `Resolve-DnsName -DnsOnly` | Only the DNS protocol is used, not LLMNR or NetBIOS, so a name that resolves "by chance" on the local network does not hide a DNS failure. |
+| Each DNS server is asked directly once the name is resolved | One resolved name can hide a dead first server: everything works, but each new name opens slowly. The private helper `Test-DnsServer` counts any DNS reply as an answer, even "the name does not exist". A silent server adds several seconds to the test, because `Resolve-DnsName` waits before it gives up; servers that answer add almost nothing. |
 | Ping failures become a `Warning` when traffic passes | Many gateways and firewalls drop ICMP on purpose. The TCP test proves the path. |
 | Local computer only | The question is "can **this** computer reach the network?". From another computer, the test would measure the technician's network. On a remote computer, run it through `Invoke-Command` after copying the module. |
 | No repair | The command does not renew the lease, flush the DNS cache or reset the stack: those actions come after the diagnosis (see the runbook, section *Quick repair*). |
@@ -156,7 +167,7 @@ Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) ·
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter with and without that route, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, a name that does not exist, one or all DNS servers silent, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
 
 ---
 

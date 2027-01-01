@@ -3,7 +3,7 @@
 [![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Get-InstalledSoftware.fr.md)
 [![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Get-InstalledSoftware.md)
 
-Liste les programmes installés sur l'ordinateur local : nom, version, éditeur, date d'installation, portée et architecture. La liste est celle qu'affichent *Applications installées* dans Paramètres et *Programmes et fonctionnalités* dans le Panneau de configuration, lue depuis les clés de désinstallation du registre. En lecture seule, sans droits d'administrateur, et **jamais** par la classe `Win32_Product`.
+Liste les programmes installés sur l'ordinateur local : nom, version, éditeur, date d'installation, portée et architecture. La liste est celle qu'affiche *Programmes et fonctionnalités* dans le Panneau de configuration, lue depuis les clés de désinstallation du registre. En lecture seule, sans droits d'administrateur, et **jamais** par la classe `Win32_Product`.
 
 Elle répond aux questions logicielles d'un billet : *l'application est-elle installée ? quelle version ? depuis quand ? qu'est-ce qui a été installé juste avant le début du problème ?*
 
@@ -63,6 +63,9 @@ flowchart LR
 
 Sur Windows 32 bits, il n'y a pas de clé `WOW6432Node` : l'unique liste `HKLM` est déclarée `32-bit`.
 
+> [!IMPORTANT]
+> **Les applications du Microsoft Store ne sont pas dans cette liste.** Ce sont des paquets d'applications, pas des programmes avec une clé de désinstallation : *Applications installées* dans Paramètres peut donc montrer une application que cette commande ne retourne pas. Avant d'écrire « pas installé » dans le billet, cherchez aussi le paquet dans le profil de l'utilisateur : `Get-AppxPackage -Name '*Teams*' | Select-Object Name, Version`. Lancez-la dans la session de l'utilisateur : par défaut, [`Get-AppxPackage`](https://learn.microsoft.com/en-us/powershell/module/appx/get-appxpackage) liste les paquets du profil actuel.
+
 ### Ce qui est masqué par défaut
 
 Comme *Programmes et fonctionnalités*, la commande ignore :
@@ -80,7 +83,7 @@ Nom du type : `HelpdeskToolkit.InstalledSoftware`. Un objet par programme, trié
 | Propriété | Type | Signification |
 |---|---|---|
 | `ComputerName` | String | Nom de l'ordinateur local |
-| `Name` | String | `DisplayName`, le nom affiché dans *Applications installées* |
+| `Name` | String | `DisplayName`, le nom affiché dans *Programmes et fonctionnalités* |
 | `Version` | String | `DisplayVersion`, tel qu'écrit par le programme d'installation (pas toujours un numéro de version valide) |
 | `Publisher` | String | `Publisher` |
 | `InstallDate` | DateTime | `InstallDate` converti depuis `yyyyMMdd` (ou un autre format courant) ; vide si absent ou illisible |

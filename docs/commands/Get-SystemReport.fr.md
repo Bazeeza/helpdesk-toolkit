@@ -58,7 +58,7 @@ Nom du type : `HelpdeskToolkit.SystemReport`.
 |---|---|---|
 | `ComputerName` | String | Nom déclaré par l'ordinateur lui-même |
 | `Manufacturer`, `Model` | String | `Win32_ComputerSystem` |
-| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, sans espaces superflus ; vide quand le micrologiciel n'en a pas (fréquent sur les machines virtuelles) |
+| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, sans espaces superflus ; vide quand le micrologiciel n'en a pas (fréquent sur les machines virtuelles) ou contient seulement un texte de remplissage comme `To be filled by O.E.M.`, `Default string` ou des zéros, qui donnerait le même numéro à plusieurs ordinateurs dans un inventaire |
 | `BiosVersion` | String | `Win32_BIOS.SMBIOSBIOSVersion` |
 | `OperatingSystem` | String | Édition de Windows, par exemple `Microsoft Windows 11 Pro` |
 | `Version`, `Build` | String | Version du noyau et numéro de build, par exemple `10.0.26100` et `26100` |
@@ -76,7 +76,7 @@ Nom du type : `HelpdeskToolkit.SystemReport`.
 | `UptimeText` | String | Même valeur sous forme de texte, par exemple `12d 4h 7m` |
 | `CollectedAt` | DateTime | Heure de la requête, lue sur l'ordinateur interrogé |
 
-Chaque disque a `Drive`, `Label`, `FileSystem`, `Size`, `Free`, `FreePercent`, `SizeBytes` et `FreeBytes`. Dans l'affichage en liste, un disque s'affiche sur une ligne : `C: 100 GB free of 465.76 GB (21.5 %)`.
+Chaque disque a `Drive`, `Label`, `FileSystem`, `Size`, `Free`, `FreePercent`, `SizeBytes` et `FreeBytes`. Dans l'affichage en liste, un disque s'affiche sur une ligne : `C: 100 GB free of 465.76 GB (21.5 %)`. Quand Windows ne donne pas la taille d'un volume, `FreePercent` est vide et la ligne indique `E: size not reported` : le volume ne semble donc pas plein.
 
 ### Affichage par défaut
 

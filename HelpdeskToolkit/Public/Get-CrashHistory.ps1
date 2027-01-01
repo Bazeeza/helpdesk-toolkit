@@ -13,7 +13,9 @@ function Get-CrashHistory {
                               event 41: Windows restarted without a clean
                               shutdown. A non-zero BugcheckCode means a stop
                               error (blue screen); zero means a power loss, a
-                              forced power off or a freeze.
+                              forced power off or a freeze. A non-zero
+                              PowerButtonTimestamp means that someone held
+                              the power button down.
           UnexpectedShutdown  System log, EventLog, event 6008: the previous
                               shutdown was unexpected.
           ApplicationCrash    Application log, Application Error, event 1000:
@@ -26,7 +28,10 @@ function Get-CrashHistory {
 
         The overall Status is the worst finding, in this order: Stable,
         Unknown, ApplicationIssues, Unstable. A log that cannot be read is
-        Unknown, never "nothing found". Reasons sums up each finding in one
+        Unknown, never "nothing found". The same applies to a log that starts
+        after the first day of the period, because it was cleared, is full or
+        belongs to a new computer: PeriodCovered is then False and Reasons
+        gives the date of its oldest event. Reasons sums up each finding in one
         line, ready to paste in the ticket. TopApplications lists the programs
         that crash or hang the most.
 
@@ -116,6 +121,7 @@ function Get-CrashHistory {
     $checks = [System.Collections.Generic.List[object]]::new()
     $events = [System.Collections.Generic.List[object]]::new()
     $counts = @{}
+    $powerButtonCount = 0
 
     foreach ($source in $sources) {
         $status = 'Clear'
@@ -135,10 +141,16 @@ function Get-CrashHistory {
                 $stopCode = $null
                 switch ($source.Name) {
                     'UnexpectedRestart' {
+                        # BugcheckCode is the first value of event 41, PowerButtonTimestamp the seventh
                         $bugcheck = & $readProperty $record 0
+                        $powerButton = & $readProperty $record 6
                         if ($bugcheck -and [uint64]$bugcheck -ne 0) {
                             $stopCode = '0x{0:X8}' -f [uint64]$bugcheck
                             $eventDetail = "Restarted after a stop error (blue screen), code $stopCode"
+                        }
+                        elseif ($powerButton -and [uint64]$powerButton -ne 0) {
+                            $powerButtonCount++
+                            $eventDetail = 'Restarted after the power button was held down'
                         }
                         else {
                             $eventDetail = 'Restarted without a clean shutdown: power loss, forced power off or freeze'
@@ -227,6 +239,30 @@ function Get-CrashHistory {
 
     $stopCodes = @($sortedEvents | Where-Object { $_.StopCode } | ForEach-Object { $_.StopCode } | Select-Object -Unique)
 
+    # --- Do the logs really go back to the first day? ---------------------------
+    $gaps = @(
+        foreach ($logName in 'System', 'Application') {
+            $names = @($sources | Where-Object { $_.LogName -eq $logName } | ForEach-Object { $_.Name })
+            if (@($checks | Where-Object { $_.Name -in $names -and $_.Status -ne 'Unknown' }).Count -eq 0) {
+                # Not readable: already said by the checks of this log
+                continue
+            }
+            try {
+                $start = Get-EventLogStart -LogName $logName
+                if ($null -eq $start) {
+                    "The $logName log is empty: it says nothing about the last $Days days"
+                }
+                elseif ($start -gt $since) {
+                    "The $logName log starts on {0}: the days before are not covered" -f
+                    $start.ToString('yyyy-MM-dd HH:mm', [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+            }
+            catch {
+                "The first day of the $logName log cannot be read: $($_.Exception.Message)"
+            }
+        }
+    )
+
     # --- Overall status and reasons ---------------------------------------------
     $systemFound = @($checks | Where-Object { $_.Status -eq 'Found' -and $_.Name -like 'Unexpected*' }).Count -gt 0
     $applicationFound = @($checks | Where-Object { $_.Status -eq 'Found' -and $_.Name -like 'Application*' }).Count -gt 0
@@ -237,7 +273,7 @@ function Get-CrashHistory {
     elseif ($applicationFound) {
         $overall = 'ApplicationIssues'
     }
-    elseif ($unknown) {
+    elseif ($unknown -or $gaps.Count -gt 0) {
         $overall = 'Unknown'
     }
     else {
@@ -267,6 +303,9 @@ function Get-CrashHistory {
                     $line = '{0} unexpected restart(s) (Kernel-Power 41), last on {1}' -f $check.Count, $last
                     if ($stopCodes.Count -gt 0) {
                         $line += '; stop code(s): {0}' -f ($stopCodes -join ', ')
+                    }
+                    if ($powerButtonCount -gt 0) {
+                        $line += '; power button held down: {0}' -f $powerButtonCount
                     }
                     $line
                 }
@@ -299,7 +338,8 @@ function Get-CrashHistory {
         Days                    = $Days
         Since                   = $since
         Status                  = $overall
-        Reasons                 = [string[]]$reasons
+        Reasons                 = [string[]]@($reasons + $gaps)
+        PeriodCovered           = (-not $unknown -and $gaps.Count -eq 0)
         UnexpectedRestartCount  = $counts['UnexpectedRestart']
         UnexpectedShutdownCount = $counts['UnexpectedShutdown']
         ApplicationCrashCount   = $counts['ApplicationCrash']

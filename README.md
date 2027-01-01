@@ -18,7 +18,7 @@
   <br>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"/></a>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/markdown.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/markdown.yml?branch=main&style=flat-square&label=Markdown" alt="Markdown CI status"/></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.0-ffb454?style=flat-square" alt="Version 1.1.0"/></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.2.0-ffb454?style=flat-square" alt="Version 1.2.0"/></a>
 </p>
 
 | Item | Details |
@@ -27,7 +27,7 @@
 | Technologies | Windows PowerShell 5.1 and PowerShell 7, CIM, Windows registry, Windows event logs, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
 | Level | Intermediate |
 | Contents | A PowerShell module with eight commands and their shell help, one reference page per command, example scripts for common tickets, Pester tests and screenshots built from fictitious data |
-| Status | Stable: version 1.1.0 released on 2026-12-16 (1.0.0 on 2026-11-09), every change in the [changelog](CHANGELOG.md) |
+| Status | Stable: version 1.2.0 released on 2027-01-01 (1.1.0 on 2026-12-16, 1.0.0 on 2026-11-09), every change in the [changelog](CHANGELOG.md) |
 | Start here | [Quick start](#quick-start), then the [commands table](#commands) |
 
 > [!NOTE]
@@ -133,7 +133,7 @@ Get-CrashHistory -Days 30 | Select-Object -ExpandProperty Reasons
 Get-CrashHistory | Select-Object -ExpandProperty TopApplications
 ```
 
-`Unstable` means that Windows restarted without a clean shutdown: a non-zero stop code was a blue screen, a zero code points to a power loss, a forced power off or a freeze. `ApplicationIssues` means that only programs crashed or stopped responding. The command reads the System and Application logs without administrator rights, keeps only program names and versions, and never clears a log. Events, statuses and next steps: [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
+`Unstable` means that Windows restarted without a clean shutdown: a non-zero stop code was a blue screen, a zero code points to a power loss, a forced power off or a freeze. `ApplicationIssues` means that only programs crashed or stopped responding. `Unknown` means that a log could not be read or does not go back far enough to say that nothing happened. The command reads the System and Application logs without administrator rights, keeps only program names and versions, and never clears a log. Events, statuses and next steps: [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
 
 ### "I have no Internet": Test-NetworkHealth
 
@@ -148,7 +148,7 @@ Test-NetworkHealth | Select-Object -ExpandProperty Checks
 Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 ```
 
-The result names the first layer that failed (`FailedStep`) and what it means (`Diagnosis`), for example *DHCP problem* for an address in `169.254.x.x`. A gateway that ignores ping is reported as a `Warning` when traffic still goes through. Steps, statuses and design choices: [docs/commands/Test-NetworkHealth.md](docs/commands/Test-NetworkHealth.md).
+The result names the first layer that failed (`FailedStep`) and what it means (`Diagnosis`), for example *DHCP problem* for an address in `169.254.x.x`. A gateway that ignores ping is reported as a `Warning` when traffic still goes through, and so is a DNS server that stays silent while another one answers. Steps, statuses and design choices: [docs/commands/Test-NetworkHealth.md](docs/commands/Test-NetworkHealth.md).
 
 ### "Is it installed, which version?": Get-InstalledSoftware
 

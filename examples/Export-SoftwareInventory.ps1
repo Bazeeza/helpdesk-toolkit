@@ -13,7 +13,8 @@
 
     The file is UTF-8 with a byte order mark, so Excel shows accented
     publisher names correctly. An existing file is replaced only with
-    -Force. The script supports -WhatIf.
+    -Force. When no program matches, a warning says so and no file is
+    written. The script supports -WhatIf.
 
 .PARAMETER Path
     CSV file to create. The default is
@@ -61,6 +62,11 @@ if ((Test-Path -LiteralPath $target) -and -not $Force) {
 }
 
 $programs = @(Get-InstalledSoftware -Name $Name)
+if ($programs.Count -eq 0) {
+    # An empty file attached to a ticket looks like an export that failed
+    Write-Warning -Message "No installed program matches '$($Name -join "', '")'. No file was written."
+    return
+}
 if ($PSCmdlet.ShouldProcess($target, "Write the inventory of $($programs.Count) program(s)")) {
     $rows = $programs | Select-Object -Property ComputerName, Name, Version, Publisher,
     @{ Name = 'InstallDate'; Expression = { if ($_.InstallDate) { $_.InstallDate.ToString('yyyy-MM-dd') } } },

@@ -37,6 +37,10 @@ Describe 'Clear-TempFiles' {
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'old.tmp') -DaysAgo 30
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'Setup\Cache\old.log') -DaysAgo 20
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'new.tmp') -DaysAgo 0
+        # Creating an item changes the write time of its folder: set the age again
+        foreach ($folder in 'Setup\Cache', 'Setup') {
+            (Get-Item -LiteralPath (Join-Path -Path $script:root -ChildPath $folder)).LastWriteTime = (Get-Date).AddDays(-20)
+        }
 
         Mock -CommandName 'Get-TempLocation' -ModuleName 'HelpdeskToolkit' -MockWith {
             [pscustomobject]@{ Name = 'User'; Path = $script:root }
@@ -97,6 +101,14 @@ Describe 'Clear-TempFiles' {
             Join-Path -Path $script:root -ChildPath 'Running' | Should -Exist
         }
 
+        It 'keeps an old empty subfolder that changed recently: a program still works in it' {
+            $working = Join-Path -Path $script:root -ChildPath 'Working'
+            New-AgedItem -Path $working -DaysAgo 30 -Directory
+            (Get-Item -LiteralPath $working).LastWriteTime = (Get-Date).AddHours(-1)
+            $null = Clear-TempFiles -Confirm:$false
+            $working | Should -Exist
+        }
+
         It 'respects -OlderThanDays' {
             $result = Clear-TempFiles -OlderThanDays 25 -Confirm:$false
             $result.FilesRemoved | Should -Be 1
@@ -132,6 +144,47 @@ Describe 'Clear-TempFiles' {
             $result = Clear-TempFiles -Confirm:$false
             $result.FilesFound | Should -Be 0
             $result.Cleaned | Should -BeFalse
+        }
+    }
+
+    Context 'Changes between the scan and the removal' {
+        BeforeEach {
+            # The scan is done first, then the folder changes, as it can
+            # happen while the confirmation waits on the screen
+            $script:scan = InModuleScope -ModuleName 'HelpdeskToolkit' -Parameters @{ Root = $script:root } {
+                Get-TempFileCandidate -Path $Root -Before (Get-Date).AddDays(-7)
+            }
+            Mock -CommandName 'Get-TempFileCandidate' -ModuleName 'HelpdeskToolkit' -MockWith { $script:scan }
+        }
+
+        It 'keeps a file written since the scan' {
+            $changed = Join-Path -Path $script:root -ChildPath 'old.tmp'
+            (Get-Item -LiteralPath $changed).LastWriteTime = Get-Date
+            $result = Clear-TempFiles -Confirm:$false
+            $changed | Should -Exist
+            $result.FilesRemoved | Should -Be 1
+            $result.FilesSkipped | Should -Be 1
+        }
+
+        It 'keeps the files behind a folder replaced by a junction since the scan' {
+            $outside = Join-Path -Path $TestDrive -ChildPath ('Documents-' + [guid]::NewGuid().ToString('N'))
+            New-AgedItem -Path (Join-Path -Path $outside -ChildPath 'Cache') -DaysAgo 30 -Directory
+            New-AgedItem -Path (Join-Path -Path $outside -ChildPath 'Cache\old.log') -DaysAgo 60
+            Rename-Item -LiteralPath (Join-Path -Path $script:root -ChildPath 'Setup') -NewName 'Moved'
+            $null = New-Item -Path (Join-Path -Path $script:root -ChildPath 'Setup') -ItemType Junction -Value $outside
+
+            $result = Clear-TempFiles -Confirm:$false
+            Join-Path -Path $outside -ChildPath 'Cache\old.log' | Should -Exist
+            $result.FilesRemoved | Should -Be 1
+            $result.FilesSkipped | Should -Be 1
+            $result.FoldersRemoved | Should -Be 0
+        }
+
+        It 'skips a file already removed by its own program' {
+            Remove-Item -LiteralPath (Join-Path -Path $script:root -ChildPath 'old.tmp')
+            $result = Clear-TempFiles -Confirm:$false
+            $result.FilesRemoved | Should -Be 1
+            $result.BytesFreed | Should -Be 1024
         }
     }
 

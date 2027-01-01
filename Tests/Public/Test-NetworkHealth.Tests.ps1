@@ -20,14 +20,16 @@ BeforeAll {
             )
             # Returned in the wrong order on purpose: the command sorts by metric
             Routes     = @(
-                [pscustomobject]@{ ifIndex = 12; NextHop = '192.0.2.129'; RouteMetric = 0; InterfaceMetric = 50 }
-                [pscustomobject]@{ ifIndex = 7; NextHop = '192.0.2.1'; RouteMetric = 0; InterfaceMetric = 25 }
+                [pscustomobject]@{ ifIndex = 12; InterfaceAlias = 'Wi-Fi'; NextHop = '192.0.2.129'; RouteMetric = 0; InterfaceMetric = 50 }
+                [pscustomobject]@{ ifIndex = 7; InterfaceAlias = 'Ethernet'; NextHop = '192.0.2.1'; RouteMetric = 0; InterfaceMetric = 25 }
             )
             Addresses  = @{
                 7  = @([pscustomobject]@{ IPAddress = '192.0.2.25'; PrefixLength = 24; PrefixOrigin = 'Dhcp' })
                 12 = @([pscustomobject]@{ IPAddress = '192.0.2.140'; PrefixLength = 25; PrefixOrigin = 'Dhcp' })
             }
             DnsServers = @('192.0.2.53', '192.0.2.54')
+            # DNS servers that stay silent when they are asked directly
+            DnsSilent  = @()
             # Hosts that answer ping
             Ping       = @('192.0.2.1', '192.0.2.129', '1.1.1.1')
             DnsWorks   = $true
@@ -68,6 +70,8 @@ Describe 'Test-NetworkHealth' {
             [pscustomobject]@{ Name = $Name; Type = 'CNAME'; NameHost = 'edge.example.net' }
             [pscustomobject]@{ Name = 'edge.example.net'; Type = 'A'; IPAddress = '192.0.2.80' }
         }
+
+        Mock -CommandName 'Test-DnsServer' -ModuleName 'HelpdeskToolkit' -MockWith { $Server -notin $script:net.DnsSilent }
 
         Mock -CommandName 'Test-IcmpEcho' -ModuleName 'HelpdeskToolkit' -MockWith {
             if ($ComputerName -in $script:net.Ping) {
@@ -148,6 +152,25 @@ Describe 'Test-NetworkHealth' {
             $result.InterfaceAlias | Should -Be 'Wi-Fi'
             $result.IPv4Address | Should -Be '192.0.2.140'
             $result.DefaultGateway | Should -Be '192.0.2.129'
+        }
+
+        It 'does not claim that the named adapter reaches the Internet when the default route uses another one' {
+            $result = Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
+            ($result.Checks | ForEach-Object { $_.Status }) -join ',' | Should -Be 'Pass,Pass,Pass,Warning,Pass,Warning'
+            $result.Checks[3].Detail | Should -BeLike '*default route goes through Ethernet*does not test Wi-Fi.'
+            $result.Checks[5].Detail | Should -BeLike '*does not test Wi-Fi.'
+        }
+
+        It 'does not excuse a silent gateway with traffic that left by another adapter' {
+            $script:net.Ping = @('192.0.2.1', '1.1.1.1')
+            $result = Test-NetworkHealth -InterfaceAlias 'Wi-Fi'
+            $result.Checks[2].Status | Should -Be 'Fail'
+            $result.FailedStep | Should -Be 'Gateway'
+        }
+
+        It 'passes the six steps when the named adapter also has the best default route' {
+            $result = Test-NetworkHealth -InterfaceAlias 'Ethernet'
+            $result.Checks | ForEach-Object { $_.Status | Should -Be 'Pass' }
         }
 
         It 'writes an ObjectNotFound error for an unknown adapter and returns nothing' {
@@ -265,6 +288,20 @@ Describe 'Test-NetworkHealth' {
     }
 
     Context 'Gateway and Internet' {
+        It 'does not report a fault when the default route of a VPN has no next hop' {
+            $script:net.Adapters += [pscustomobject]@{ Name = 'Example VPN'; InterfaceDescription = 'Example Tunnel'; ifIndex = 20; Status = 'Up'; LinkSpeed = '100 Gbps'; MacAddress = ''; HardwareInterface = $false }
+            $script:net.Routes += [pscustomobject]@{ ifIndex = 20; NextHop = '0.0.0.0'; RouteMetric = 0; InterfaceMetric = 5 }
+            $script:net.Addresses[20] = @([pscustomobject]@{ IPAddress = '198.51.100.7'; PrefixLength = 32; PrefixOrigin = 'Manual' })
+            $result = Test-NetworkHealth
+
+            $result.InterfaceAlias | Should -Be 'Example VPN'
+            $result.DefaultGateway | Should -BeNullOrEmpty
+            $result.Checks[2].Status | Should -Be 'Skipped'
+            $result.Checks[2].Detail | Should -BeLike 'No gateway to ping*Example VPN*'
+            $result.Healthy | Should -BeTrue
+            $result.FailedStep | Should -BeNullOrEmpty
+        }
+
         It 'reports a Warning, not a Fail, when only the gateway ignores ping' {
             $script:net.Ping = @('1.1.1.1')
             $result = Test-NetworkHealth
@@ -306,6 +343,49 @@ Describe 'Test-NetworkHealth' {
             $result.Diagnosis | Should -BeLike 'DNS problem*'
             $result.Checks[5].Status | Should -Be 'Skipped'
             Should -Invoke -CommandName 'Test-TcpPort' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
+        }
+
+        It 'warns and names the DNS server that stays silent while the other one answers' {
+            $script:net.DnsSilent = @('192.0.2.53')
+            $result = Test-NetworkHealth
+            $result.Checks[4].Status | Should -Be 'Warning'
+            $result.Checks[4].Detail | Should -BeLike '*resolved to 192.0.2.80.*192.0.2.53 does not answer*slow*'
+            $result.Checks[4].Detail | Should -Not -BeLike '*192.0.2.54*'
+            $result.Checks[5].Status | Should -Be 'Pass'
+            $result.Healthy | Should -BeTrue
+        }
+
+        It 'names the steps with a warning in the diagnosis instead of saying that every layer answered' {
+            $script:net.Ping = @('1.1.1.1')
+            $script:net.DnsSilent = @('192.0.2.54')
+            $result = Test-NetworkHealth
+            $result.Healthy | Should -BeTrue
+            $result.Diagnosis | Should -BeLike 'No step failed*warnings first: Gateway, DNS.*application*'
+        }
+
+        It 'says that the name came from elsewhere when no DNS server of the adapter answers' {
+            $script:net.DnsSilent = $script:net.DnsServers
+            $result = Test-NetworkHealth
+            $result.Checks[4].Status | Should -Be 'Warning'
+            $result.Checks[4].Detail | Should -BeLike '*192.0.2.53, 192.0.2.54*cache*VPN*'
+        }
+
+        It 'does not ask each DNS server when the name is not resolved' {
+            $script:net.DnsWorks = $false
+            $null = Test-NetworkHealth
+            Should -Invoke -CommandName 'Test-DnsServer' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
+        }
+
+        It 'blames the name, not the server, when the server answers that the name does not exist' {
+            # Same error ID as the real Resolve-DnsName
+            Mock -CommandName 'Resolve-DnsName' -ModuleName 'HelpdeskToolkit' -MockWith {
+                throw [System.Management.Automation.ErrorRecord]::new(
+                    [System.ComponentModel.Win32Exception]::new("$Name : DNS name does not exist"),
+                    'DNS_ERROR_RCODE_NAME_ERROR,Microsoft.DnsClient.Commands.ResolveDnsName', 'ResourceUnavailable', $Name)
+            }
+            $result = Test-NetworkHealth -DnsName 'intranett.corp.example.com'
+            $result.FailedStep | Should -Be 'DNS'
+            $result.Diagnosis | Should -BeLike 'Name problem*intranett.corp.example.com does not exist*spelling*VPN*'
         }
 
         It 'still tests the port of an IP address when DNS fails' {

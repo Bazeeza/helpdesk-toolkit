@@ -21,10 +21,16 @@ function Test-NetworkHealth {
         failed and a short diagnosis to copy in the ticket.
 
         A step is Skipped when a lower layer makes it meaningless: without a
-        link or without a valid address, the next tests cannot pass. A ping
+        link or without a valid address, the next tests cannot pass. The
+        Gateway step is also Skipped when the default route has no next hop,
+        as with some VPN connections: there is no gateway to ping. A ping
         that fails is reported as a Warning instead of a Fail when a higher
         test succeeds through the same path, because many gateways and
         firewalls drop ping on purpose.
+
+        When the name is resolved, each DNS server of the adapter is also
+        asked directly. A silent server makes the DNS step a Warning and adds
+        several seconds to the test.
 
         The command only reads and tests: it does not renew the DHCP lease,
         flush the DNS cache or change any setting. It needs no administrator
@@ -35,7 +41,9 @@ function Test-NetworkHealth {
         Name of the adapter to test, as shown by Get-NetAdapter (for example
         "Ethernet" or "Wi-Fi"). By default the adapter of the best default
         route is tested; without a default route, the first connected
-        adapter.
+        adapter. Windows still sends the Internet and port tests through the
+        best default route: when it belongs to another adapter, these steps
+        are a Warning at best. Unplug that adapter for a complete test.
 
     .PARAMETER PublicAddress
         Public IP address pinged in step 4 to test routing without DNS.
@@ -164,6 +172,7 @@ function Test-NetworkHealth {
     )
 
     $adapter = $null
+    $otherRoute = $null
     if ($InterfaceAlias) {
         $adapter = Get-NetAdapter -Name $InterfaceAlias -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $adapter) {
@@ -174,6 +183,9 @@ function Test-NetworkHealth {
             }
             Write-Error @errorParameters
             return
+        }
+        if ($defaultRoutes.Count -gt 0 -and $defaultRoutes[0].ifIndex -ne $adapter.ifIndex) {
+            $otherRoute = $defaultRoutes[0]
         }
     }
     else {
@@ -198,6 +210,7 @@ function Test-NetworkHealth {
     $prefixLength = $null
     $addressSource = $null
     $gateway = $null
+    $directRoute = $false
     $dnsServers = @()
     $apipaAddress = $null
     if ($adapter) {
@@ -214,9 +227,13 @@ function Test-NetworkHealth {
             $addressSource = [string]$shownAddress.PrefixOrigin
         }
 
-        # A next hop of 0.0.0.0 is an on-link route, not a gateway
+        # A next hop of 0.0.0.0 is an on-link route, not a gateway: traffic
+        # goes straight into the adapter, as with some VPN clients
         $route = $defaultRoutes | Where-Object { $_.ifIndex -eq $adapter.ifIndex } | Select-Object -First 1
-        if ($route -and $route.NextHop -and $route.NextHop -ne '0.0.0.0') {
+        if ($route -and $route.NextHop -eq '0.0.0.0') {
+            $directRoute = $true
+        }
+        elseif ($route -and $route.NextHop) {
             $gateway = $route.NextHop
         }
 
@@ -273,7 +290,11 @@ function Test-NetworkHealth {
     if ($addressReady) {
         # --- Step 3: gateway ----------------------------------------------------------------
         Write-Verbose -Message 'Step 3: default gateway'
-        if (-not $gateway) {
+        if ($directRoute) {
+            # Stays Skipped: there is nothing to ping, and it is not a fault
+            $steps.Gateway.Detail = "No gateway to ping: the default route goes directly through $($adapter.Name), as with some VPN connections."
+        }
+        elseif (-not $gateway) {
             $steps.Gateway.Status = 'Fail'
             $steps.Gateway.Detail = 'No default gateway.'
             $steps.Gateway.Diagnosis = 'Local network: no route outside the subnet. Check the router option of the DHCP scope or the static gateway.'
@@ -325,11 +346,27 @@ function Test-NetworkHealth {
                 $resolved = @($records | ForEach-Object { $_.IPAddress } | Select-Object -First 3)
                 $steps.DNS.Status = 'Pass'
                 $steps.DNS.Detail = "$DnsName resolved to $($resolved -join ', ')."
+
+                # A resolved name proves one path, not that each server answers
+                $silentServers = @($dnsServers | Where-Object { -not (Test-DnsServer -Server $_ -Name $DnsName) })
+                if ($silentServers.Count -gt 0) {
+                    $steps.DNS.Status = 'Warning'
+                    if ($silentServers.Count -eq $dnsServers.Count) {
+                        $steps.DNS.Detail += " But no DNS server of the adapter answers ($($silentServers -join ', ')): the name came from the cache, another adapter or the VPN."
+                    }
+                    else {
+                        $steps.DNS.Detail += " But $($silentServers -join ', ') does not answer: new names can be slow to open."
+                    }
+                }
             }
             catch {
                 $steps.DNS.Status = 'Fail'
                 $steps.DNS.Detail = "$DnsName not resolved by $($dnsServers -join ', ') ($($_.Exception.Message))."
                 $steps.DNS.Diagnosis = "DNS problem: compare with nslookup $DnsName 1.1.1.1. If a public DNS server answers, escalate the configured DNS server."
+                if ($_.FullyQualifiedErrorId -like 'DNS_ERROR_RCODE_NAME_ERROR*') {
+                    # "Name does not exist" is an answer: the server works, the name is the problem
+                    $steps.DNS.Diagnosis = "Name problem: the DNS server answered that $DnsName does not exist. Check the spelling. An internal name also needs the VPN or the internal DNS server."
+                }
             }
         }
 
@@ -354,7 +391,8 @@ function Test-NetworkHealth {
         }
 
         # --- Ping blocked on purpose: a higher test proves the path works -------------------
-        if ($steps.Gateway.ByPing -and ($steps.Internet.Status -eq 'Pass' -or $steps.Port.Status -eq 'Pass')) {
+        # (only when the default route goes through the tested adapter)
+        if (-not $otherRoute -and $steps.Gateway.ByPing -and ($steps.Internet.Status -eq 'Pass' -or $steps.Port.Status -eq 'Pass')) {
             $steps.Gateway.Status = 'Warning'
             $steps.Gateway.Detail += ' Traffic still goes through it: the gateway probably blocks ping.'
             $steps.Gateway.Diagnosis = $null
@@ -363,6 +401,18 @@ function Test-NetworkHealth {
             $steps.Internet.Status = 'Warning'
             $steps.Internet.Detail += ' The TCP test succeeded: ping is probably filtered on the way out.'
             $steps.Internet.Diagnosis = $null
+        }
+
+        # --- Named adapter without the best default route: the traffic left by another one --
+        if ($otherRoute) {
+            foreach ($key in 'Internet', 'Port') {
+                if ($steps[$key].Status -eq 'Pass') {
+                    $steps[$key].Status = 'Warning'
+                }
+                if ($steps[$key].Status -ne 'Skipped') {
+                    $steps[$key].Detail += " The default route goes through $($otherRoute.InterfaceAlias): this does not test $($adapter.Name)."
+                }
+            }
         }
     }
 
@@ -395,6 +445,10 @@ function Test-NetworkHealth {
     $firstFailure = $checks | Where-Object { $_.Status -eq 'Fail' } | Select-Object -First 1
     $diagnosis = 'Every layer answered: the remaining problem is the application (browser, proxy setting, certificate or account).'
     $failedStep = $null
+    $warnings = @($checks | Where-Object { $_.Status -eq 'Warning' } | ForEach-Object { $_.Name })
+    if ($warnings.Count -gt 0) {
+        $diagnosis = "No step failed, but read the detail of the warnings first: $($warnings -join ', '). Then look at the application (browser, proxy setting, certificate or account)."
+    }
     if ($firstFailure) {
         $failedStep = $firstFailure.Name
         $diagnosis = $firstFailure.Diagnosis

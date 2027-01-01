@@ -15,8 +15,8 @@
       - whether Windows is waiting for a restart, and why;
       - the unexpected restarts and application crashes of the last 14
         days;
-      - the network result: every step answered, or the layer that failed
-        and its diagnosis;
+      - the network result: every step answered, no step failed but some
+        have a warning, or the layer that failed and its diagnosis;
       - the disk status and each issue found.
 
     Nothing is changed on the computer. With -CopyToClipboard the text is
@@ -86,7 +86,7 @@ if ($network.Healthy) {
     $warnings = @($network.Checks | Where-Object { $_.Status -eq 'Warning' } | ForEach-Object { $_.Name })
     $text = 'every step answered'
     if ($warnings.Count -gt 0) {
-        $text += ' (warning: {0})' -f ($warnings -join ', ')
+        $text = 'no step failed (warning: {0})' -f ($warnings -join ', ')
     }
     $lines.Add("Network: $text")
 }

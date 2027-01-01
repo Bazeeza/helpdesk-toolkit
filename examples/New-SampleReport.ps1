@@ -109,7 +109,7 @@ $network = [pscustomobject]@{
     DnsServers           = @('192.0.2.53', '192.0.2.54')
     Healthy              = $true
     FailedStep           = $null
-    Diagnosis            = 'Every layer answered: the remaining problem is the application (browser, proxy setting, certificate or account).'
+    Diagnosis            = 'No step failed, but read the detail of the warnings first: Gateway. Then look at the application (browser, proxy setting, certificate or account).'
     Checks               = @(
         [pscustomobject]@{ Step = 1; Name = 'Link'; Status = 'Pass'; Detail = 'Ethernet is Up at 1 Gbps.' }
         [pscustomobject]@{ Step = 2; Name = 'IP address'; Status = 'Pass'; Detail = '192.0.2.10/24 from DHCP.' }
