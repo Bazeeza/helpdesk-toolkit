@@ -78,6 +78,13 @@ flowchart TD
 
 Contrairement au schéma de décision ci-dessus, les étapes 3 à 6 s'exécutent toutes dès que l'ordinateur a une adresse valide. Une passerelle qui ignore le ping est courante : s'arrêter à l'étape 3 cacherait une connexion Internet fonctionnelle. La commande exécute tous les tests, puis transforme le ping échoué en `Warning` quand l'étape 4 ou l'étape 6 a réussi.
 
+### Quand l'étape 5 échoue
+
+| Le diagnostic commence par | Ce qui s'est passé | Quoi faire |
+|---|---|---|
+| `Name problem` | Le serveur a répondu, et il dit que le nom n'existe pas | Vérifier l'orthographe ; pour un nom interne, connecter le VPN ou utiliser le serveur DNS interne |
+| `DNS problem` | Aucun serveur configuré, aucune réponse, ou une réponse sans adresse IP | Comparer avec `nslookup <name> 1.1.1.1`, puis escalader le serveur DNS configuré |
+
 ## Sortie
 
 Nom du type : `HelpdeskToolkit.NetworkHealth`.
@@ -156,7 +163,7 @@ Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de f
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, un nom qui n'existe pas, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
 
 ---
 

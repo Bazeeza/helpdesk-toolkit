@@ -341,6 +341,10 @@ function Test-NetworkHealth {
                 $steps.DNS.Status = 'Fail'
                 $steps.DNS.Detail = "$DnsName not resolved by $($dnsServers -join ', ') ($($_.Exception.Message))."
                 $steps.DNS.Diagnosis = "DNS problem: compare with nslookup $DnsName 1.1.1.1. If a public DNS server answers, escalate the configured DNS server."
+                if ($_.FullyQualifiedErrorId -like 'DNS_ERROR_RCODE_NAME_ERROR*') {
+                    # "Name does not exist" is an answer: the server works, the name is the problem
+                    $steps.DNS.Diagnosis = "Name problem: the DNS server answered that $DnsName does not exist. Check the spelling. An internal name also needs the VPN or the internal DNS server."
+                }
             }
         }
 

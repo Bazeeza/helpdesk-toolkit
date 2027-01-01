@@ -78,6 +78,13 @@ flowchart TD
 
 Unlike the decision flow above, steps 3 to 6 all run once the computer has a valid address. A gateway that ignores ping is common, so stopping at step 3 would hide a working Internet connection. The command runs every test, then turns the failed ping into a `Warning` when step 4 or step 6 succeeded.
 
+### When step 5 fails
+
+| Diagnosis starts with | What happened | What to do |
+|---|---|---|
+| `Name problem` | The server answered, and said that the name does not exist | Check the spelling; for an internal name, connect the VPN or use the internal DNS server |
+| `DNS problem` | No server configured, no answer, or an answer without an IP address | Compare with `nslookup <name> 1.1.1.1`, then escalate the configured DNS server |
+
 ## Output
 
 Type name: `HelpdeskToolkit.NetworkHealth`.
@@ -156,7 +163,7 @@ Useful ports for `-Port`: `443` HTTPS · `80` HTTP · `445` SMB (file shares) ·
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) mocks the network commands with a fictitious workstation: healthy network, best default route, named adapter, unplugged or disabled adapter, no adapter, APIPA, no address, gateway or Internet that ignores ping, DNS failure, a name that does not exist, no DNS server, closed port, and the parameters passed to each test. The private helpers `Test-IcmpEcho` and `Test-TcpPort` are tested on the loopback address only.
 
 ---
 

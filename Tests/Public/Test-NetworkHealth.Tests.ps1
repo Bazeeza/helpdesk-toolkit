@@ -322,6 +322,18 @@ Describe 'Test-NetworkHealth' {
             Should -Invoke -CommandName 'Test-TcpPort' -ModuleName 'HelpdeskToolkit' -Times 0 -Exactly
         }
 
+        It 'blames the name, not the server, when the server answers that the name does not exist' {
+            # Same error ID as the real Resolve-DnsName
+            Mock -CommandName 'Resolve-DnsName' -ModuleName 'HelpdeskToolkit' -MockWith {
+                throw [System.Management.Automation.ErrorRecord]::new(
+                    [System.ComponentModel.Win32Exception]::new("$Name : DNS name does not exist"),
+                    'DNS_ERROR_RCODE_NAME_ERROR,Microsoft.DnsClient.Commands.ResolveDnsName', 'ResourceUnavailable', $Name)
+            }
+            $result = Test-NetworkHealth -DnsName 'intranett.corp.example.com'
+            $result.FailedStep | Should -Be 'DNS'
+            $result.Diagnosis | Should -BeLike 'Name problem*intranett.corp.example.com does not exist*spelling*VPN*'
+        }
+
         It 'still tests the port of an IP address when DNS fails' {
             $script:net.DnsWorks = $false
             $result = Test-NetworkHealth -TargetHost '192.0.2.80'
