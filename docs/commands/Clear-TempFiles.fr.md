@@ -74,7 +74,7 @@ Avant que quoi que ce soit ne soit listé, le chemin de chaque emplacement doit 
 | Fichiers créés ou modifiés au cours des `-OlderThanDays` derniers jours | Un programme d'installation en cours ou une application ouverte peut encore en avoir besoin. Un fichier copié aujourd'hui garde son ancienne date de modification mais reçoit une nouvelle date de création : les deux dates sont donc vérifiées. |
 | Fichiers en cours d'utilisation, en lecture seule ou à accès refusé | Leur suppression échoue ; ils sont comptés dans `FilesSkipped` et le nettoyage continue. |
 | Jonctions et liens symboliques | Jamais suivis : un lien dans un dossier temporaire pourrait pointer vers des documents. |
-| Sous-dossiers créés récemment ou non vides | `Delete()` est appelé sans récursivité : un dossier qui a du contenu n'est donc jamais supprimé. |
+| Sous-dossiers créés ou modifiés récemment, ou non vides | Un vieux dossier dont le contenu a changé hier sert encore à un programme, même s'il est vide maintenant. `Delete()` est appelé sans récursivité : un dossier qui a du contenu n'est donc jamais supprimé. |
 | Le dossier temporaire lui-même | Windows et les applications s'attendent à ce qu'il existe. |
 
 ## Sortie

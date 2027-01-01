@@ -37,6 +37,10 @@ Describe 'Clear-TempFiles' {
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'old.tmp') -DaysAgo 30
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'Setup\Cache\old.log') -DaysAgo 20
         New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'new.tmp') -DaysAgo 0
+        # Creating an item changes the write time of its folder: set the age again
+        foreach ($folder in 'Setup\Cache', 'Setup') {
+            (Get-Item -LiteralPath (Join-Path -Path $script:root -ChildPath $folder)).LastWriteTime = (Get-Date).AddDays(-20)
+        }
 
         Mock -CommandName 'Get-TempLocation' -ModuleName 'HelpdeskToolkit' -MockWith {
             [pscustomobject]@{ Name = 'User'; Path = $script:root }
@@ -95,6 +99,14 @@ Describe 'Clear-TempFiles' {
             New-AgedItem -Path (Join-Path -Path $script:root -ChildPath 'Running') -DaysAgo 0 -Directory
             $null = Clear-TempFiles -Confirm:$false
             Join-Path -Path $script:root -ChildPath 'Running' | Should -Exist
+        }
+
+        It 'keeps an old empty subfolder that changed recently: a program still works in it' {
+            $working = Join-Path -Path $script:root -ChildPath 'Working'
+            New-AgedItem -Path $working -DaysAgo 30 -Directory
+            (Get-Item -LiteralPath $working).LastWriteTime = (Get-Date).AddHours(-1)
+            $null = Clear-TempFiles -Confirm:$false
+            $working | Should -Exist
         }
 
         It 'respects -OlderThanDays' {

@@ -74,7 +74,7 @@ Before anything is listed, the path of each location must pass every rule. A ref
 | Files created or written in the last `-OlderThanDays` days | A running installer or an open application may still need them. A file copied today keeps its old write time but has a new creation time, so both dates are checked. |
 | Files in use, read-only or denied | Removing them fails; they are counted in `FilesSkipped` and the cleanup goes on. |
 | Junctions and symbolic links | Never entered: a link inside a temporary folder could point to documents. |
-| Subfolders created recently or not empty | `Delete()` is called without recursion, so a folder with content is never removed. |
+| Subfolders created or changed recently, or not empty | An old folder whose content changed yesterday is still used by a program, even if it is empty now. `Delete()` is called without recursion, so a folder with content is never removed. |
 | The temporary folder itself | Windows and applications expect it to exist. |
 
 ## Output

@@ -17,8 +17,9 @@ function Clear-TempFiles {
         - It never enters junctions or symbolic links.
         - A file that is in use, read-only or denied is skipped and counted;
           the cleanup goes on with the other files.
-        - Empty subfolders older than OlderThanDays are removed after their
-          files. The temporary folder itself is always kept.
+        - Empty subfolders created and changed more than OlderThanDays days
+          ago are removed after their files. The temporary folder itself is
+          always kept.
 
         The command supports -WhatIf and -Confirm. Its impact is High, so
         PowerShell asks for a confirmation before each location unless
@@ -171,7 +172,9 @@ function Clear-TempFiles {
             $directories = @($scan.Directories)
             [array]::Reverse($directories)
             foreach ($directory in $directories) {
-                if ($directory.CreationTime -ge $before) {
+                # Dates read during the scan, before this cleanup emptied the folder.
+                # A recent write time means that a program still works in it.
+                if ($directory.CreationTime -ge $before -or $directory.LastWriteTime -ge $before) {
                     continue
                 }
                 try {
