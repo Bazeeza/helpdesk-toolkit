@@ -24,9 +24,9 @@ helpdesk-toolkit/
 │   ├── HelpdeskToolkit.Types.ps1xml  Default console view of the report objects
 │   ├── Public/                   One exported command per file, file name = command name
 │   └── Private/                  Internal helpers, never exported (ConvertFrom-StorageCode, ConvertTo-InstallDate,
-│                                 Format-ByteSize, Format-Uptime, Get-EventLogRecord, Get-RegistryKeyState,
+│                                 Format-ByteSize, Format-Uptime, Get-EventLogRecord, Get-EventLogStart, Get-RegistryKeyState,
 │                                 Get-StorageReliability, Get-TempFileCandidate, Get-TempLocation, Get-UninstallRegistryEntry,
-│                                 Test-IcmpEcho, Test-TcpPort)
+│                                 Test-DnsServer, Test-IcmpEcho, Test-PathWithoutLink, Test-TcpPort)
 │                                 and the HTML report builders (ConvertTo-HtmlText, ConvertTo-ReportHtml,
 │                                 ConvertTo-ReportTable, ConvertTo-StatusBadge, Get-ReportStatusLevel, Get-ReportStyleSheet)
 ├── Tests/
@@ -83,6 +83,8 @@ A file that fails to load stops the import with its name in the error message, i
 | **Missing data is said, not hidden** | Without elevation, Windows returns no disk reliability counters and no error. `Get-DiskHealth` sets `ReliabilityAvailable = False` instead of reporting zero errors that were never read, and its status is at least `Unknown` when no physical disk can be read. |
 | **A missing key is not a refused access** | Windows signals some states by the mere presence of a key. `Get-RegistryKeyState` returns `Exists = False` for a missing key but throws for a key that cannot be read, so `Get-PendingReboot` says `Unknown` instead of announcing that nothing is pending. |
 | **An empty log is not an unreadable log** | `Get-WinEvent` reports "no events" as an error, and can give the same answer for a log the user may not read. `Get-EventLogRecord` opens the log with `-ListLog` first, then turns only the "no events" error into an empty array, so `Get-CrashHistory` says `Unknown` instead of announcing a stable computer. |
+| **A short log does not prove a quiet period** | An event log has a maximum size and can be cleared. `Get-EventLogStart` reads the date of the oldest event, and `Get-CrashHistory` says `Unknown` when a log starts after the first day of the period, with the date in the reasons. |
+| **A success must come from the thing that is tested** | A resolved name can come from the cache while a DNS server is dead, and a ping from the named Wi-Fi adapter can leave by the cable. `Test-NetworkHealth` asks each DNS server directly and gives a `Warning`, not a `Pass`, when the default route belongs to another adapter. |
 | **Collect, then render** | `Export-HelpdeskReport` only calls the public commands and writes the file; `ConvertTo-ReportHtml` only turns objects into HTML. The page can therefore be tested with fictitious results, and the commands keep returning objects instead of formatted text. |
 | **Every value from the computer is untrusted** | Program names, labels and error messages are HTML-encoded in one place, `ConvertTo-HtmlText`, and the page forbids scripts with a Content-Security-Policy (see [below](#the-html-report)). |
 | **Tests and examples use documentation values** | Fictitious computers (`PC-EXAMPLE01`), the address range `192.0.2.0/24` (RFC 5737) and the MAC block `00-00-5E-00-53-xx` (RFC 7042): no real serial number, address or host name ends up in the repository. |
@@ -91,7 +93,7 @@ A file that fails to load stops the import with its name in the error message, i
 
 ## Commands
 
-The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the first six commands, and version 1.1.0 adds two commands without changing them.
+The module is built one command at a time, each with its tests and documentation. The [CHANGELOG](../CHANGELOG.md) records each release; version 1.0.0 fixes the names, parameters and output properties of the first six commands, and version 1.1.0 adds two commands without changing them. Version 1.2.0 adds no command: it corrects results that said more than what was tested, and adds the property `PeriodCovered` to `Get-CrashHistory`.
 
 | Command | Purpose | Since |
 |---|---|---|
@@ -120,6 +122,7 @@ The module is built one command at a time, each with its tests and documentation
 | Confirmation by default | `ConfirmImpact = 'High'` equals the default `$ConfirmPreference`, so PowerShell asks before each location. `-Confirm:$false` is an explicit choice, for scripts. |
 | No free path | Two fixed locations (`User`, `Windows`) resolved by a private helper. The resolved path must also pass five checks: absolute, not a drive root, not a system or profile folder, inside a `Temp` folder, existing. |
 | No link followed | The folder walk checks the `ReparsePoint` attribute and never enters a junction or a symbolic link. |
+| Second check before each removal | The list can be old when the technician confirms. `Clear-TempFiles` reads the dates again just before each removal, and `Test-PathWithoutLink` checks that no folder of the path became a junction. |
 | Recent and busy files kept | Only files created and written before the age limit are removed; a file in use is skipped and counted. |
 
 Its tests create real files in Pester's `TestDrive` and check each guard, including a junction that points to a folder outside the temporary folder. Details in [the command page](commands/Clear-TempFiles.md#design-choices).
