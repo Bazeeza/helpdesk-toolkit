@@ -58,7 +58,7 @@ Type name: `HelpdeskToolkit.SystemReport`.
 |---|---|---|
 | `ComputerName` | String | Name reported by the computer itself |
 | `Manufacturer`, `Model` | String | `Win32_ComputerSystem` |
-| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, trimmed; empty when the firmware has none (common on virtual machines) |
+| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, trimmed; empty when the firmware has none (common on virtual machines) or only a filler text such as `To be filled by O.E.M.`, `Default string` or zeros, which would give many computers the same number in an inventory |
 | `BiosVersion` | String | `Win32_BIOS.SMBIOSBIOSVersion` |
 | `OperatingSystem` | String | Windows edition, for example `Microsoft Windows 11 Pro` |
 | `Version`, `Build` | String | Kernel version and build number, for example `10.0.26100` and `26100` |

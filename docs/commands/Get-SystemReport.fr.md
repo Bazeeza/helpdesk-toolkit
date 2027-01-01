@@ -58,7 +58,7 @@ Nom du type : `HelpdeskToolkit.SystemReport`.
 |---|---|---|
 | `ComputerName` | String | Nom déclaré par l'ordinateur lui-même |
 | `Manufacturer`, `Model` | String | `Win32_ComputerSystem` |
-| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, sans espaces superflus ; vide quand le micrologiciel n'en a pas (fréquent sur les machines virtuelles) |
+| `SerialNumber` | String | `Win32_BIOS.SerialNumber`, sans espaces superflus ; vide quand le micrologiciel n'en a pas (fréquent sur les machines virtuelles) ou contient seulement un texte de remplissage comme `To be filled by O.E.M.`, `Default string` ou des zéros, qui donnerait le même numéro à plusieurs ordinateurs dans un inventaire |
 | `BiosVersion` | String | `Win32_BIOS.SMBIOSBIOSVersion` |
 | `OperatingSystem` | String | Édition de Windows, par exemple `Microsoft Windows 11 Pro` |
 | `Version`, `Build` | String | Version du noyau et numéro de build, par exemple `10.0.26100` et `26100` |

@@ -167,9 +167,11 @@ function Get-SystemReport {
                 $uptime = [timespan]::Zero
             }
 
-            # Some virtual machines and home-built computers have no serial number
+            # Some virtual machines and home-built computers have no serial number,
+            # or a filler text that the manufacturer of the board left there
             $serialNumber = $null
-            if ($bios.SerialNumber -and $bios.SerialNumber.Trim()) {
+            $fillerText = '^(To be filled by O\.?E\.?M\.?|Default string|System Serial Number|Not Specified|None|0+)$'
+            if ($bios.SerialNumber -and $bios.SerialNumber.Trim() -and $bios.SerialNumber.Trim() -notmatch $fillerText) {
                 $serialNumber = $bios.SerialNumber.Trim()
             }
 

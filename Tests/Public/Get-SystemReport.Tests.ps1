@@ -167,6 +167,21 @@ Describe 'Get-SystemReport' {
             (Get-SystemReport).SerialNumber | Should -BeNullOrEmpty
         }
 
+        It 'returns no serial number when the firmware only has the filler text "<Text>"' -ForEach @(
+            @{ Text = 'To be filled by O.E.M.' }
+            @{ Text = 'Default string' }
+            @{ Text = 'System Serial Number' }
+            @{ Text = '00000000' }
+        ) {
+            $script:fake.Bios.SerialNumber = $Text
+            (Get-SystemReport).SerialNumber | Should -BeNullOrEmpty
+        }
+
+        It 'keeps a real serial number that only contains a filler word' {
+            $script:fake.Bios.SerialNumber = 'NONE-EXAMPLE-100'
+            (Get-SystemReport).SerialNumber | Should -Be 'NONE-EXAMPLE-100'
+        }
+
         It 'returns an empty disk list when there is no fixed disk' {
             $script:fake.Disks = @()
             @((Get-SystemReport).Disks) | Should -HaveCount 0
