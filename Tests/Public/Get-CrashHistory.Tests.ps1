@@ -41,6 +41,42 @@ Describe 'Get-CrashHistory' {
         Mock -CommandName 'Get-EventLogRecord' -ModuleName 'HelpdeskToolkit' -MockWith {
             , @($script:logs[$Id])
         }
+
+        # Logs that go back long enough for every test
+        $script:logStart = @{ System = (Get-Date).AddDays(-200); Application = (Get-Date).AddDays(-200) }
+        Mock -CommandName 'Get-EventLogStart' -ModuleName 'HelpdeskToolkit' -MockWith { $script:logStart[$LogName] }
+    }
+
+    Context 'Logs shorter than the period' {
+        It 'covers the whole period when both logs are old enough' {
+            (Get-CrashHistory).PeriodCovered | Should -BeTrue
+        }
+
+        It 'reports Unknown, never Stable, when a log starts after the first day' {
+            $start = (Get-Date).Date.AddDays(-3).AddHours(10)
+            $script:logStart['System'] = $start
+            $result = Get-CrashHistory
+            $result.Status | Should -Be 'Unknown'
+            $result.PeriodCovered | Should -BeFalse
+            $result.Reasons | Should -Be "The System log starts on $($start.ToString('yyyy-MM-dd')) 10:00: the days before are not covered"
+            $result.UnexpectedRestartCount | Should -Be 0
+        }
+
+        It 'says that a cleared log is empty' {
+            $script:logStart['Application'] = $null
+            $result = Get-CrashHistory -Days 7
+            $result.Status | Should -Be 'Unknown'
+            $result.Reasons | Should -Be 'The Application log is empty: it says nothing about the last 7 days'
+        }
+
+        It 'keeps the status of a finding and adds the limit to the reasons' {
+            $script:logStart['System'] = (Get-Date).AddDays(-2)
+            $script:logs[41] = @(New-TestEvent -Time (Get-Date).AddDays(-1) -Values @(0))
+            $result = Get-CrashHistory
+            $result.Status | Should -Be 'Unstable'
+            $result.Reasons | Should -HaveCount 2
+            $result.Reasons[1] | Should -BeLike 'The System log starts on *'
+        }
     }
 
     Context 'Nothing found' {
