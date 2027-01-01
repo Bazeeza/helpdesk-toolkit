@@ -127,6 +127,18 @@ Describe 'Get-SystemReport' {
             $report.Disks[1].ToString() | Should -Be 'D: 256 GB free of 1 TB (25 %)'
         }
 
+        It 'writes the percentage of a disk with a dot on a French workstation too' {
+            $thread = [System.Threading.Thread]::CurrentThread
+            $previous = $thread.CurrentCulture
+            try {
+                $thread.CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('fr-CA')
+                $report.Disks[0].ToString() | Should -Be 'C: 100 GB free of 465.76 GB (21.5 %)'
+            }
+            finally {
+                $thread.CurrentCulture = $previous
+            }
+        }
+
         It 'computes the uptime from the clock of the queried computer' {
             $report.LastBootTime | Should -Be ([datetime]'2026-11-01T08:00:00')
             $report.Uptime | Should -Be (New-TimeSpan -Days 3 -Hours 2 -Minutes 30)

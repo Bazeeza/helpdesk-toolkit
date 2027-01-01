@@ -124,6 +124,21 @@ Describe 'Get-DiskHealth' {
             (Get-DiskHealth).Issues | Should -Be 'C: only 3 GB free (3 %), critical below 5 %'
         }
 
+        It 'writes the percentages with a dot on a French workstation too' {
+            $script:volumes = @(New-FakeVolume -Drive 'C:' -SizeGB 1000 -FreeGB 43.5)
+            $thread = [System.Threading.Thread]::CurrentThread
+            $previous = $thread.CurrentCulture
+            try {
+                $thread.CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('fr-CA')
+                $result = Get-DiskHealth
+                $result.Issues | Should -Be 'C: only 43.5 GB free (4.4 %), critical below 5 %'
+                $result.Volumes[0].ToString() | Should -Be 'C: 43.5 GB free (4.4 %) Critical'
+            }
+            finally {
+                $thread.CurrentCulture = $previous
+            }
+        }
+
         It 'uses the thresholds given as parameters' {
             $script:volumes = @(New-FakeVolume -Drive 'C:' -SizeGB 100 -FreeGB 18)
             (Get-DiskHealth -WarningPercent 20 -CriticalPercent 10).Volumes[0].Status | Should -Be 'Warning'

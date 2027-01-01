@@ -140,12 +140,14 @@ function Get-DiskHealth {
                 Status      = $status
             }
             $volume | Add-Member -MemberType ScriptMethod -Name 'ToString' -Force -Value {
-                '{0} {1} free ({2} %) {3}' -f $this.Drive, $this.Free, $this.FreePercent, $this.Status
+                # Text in double quotes is invariant; the -f operator would write
+                # "8,6 %" on a French workstation, next to a size with a dot
+                "$($this.Drive) $($this.Free) free ($($this.FreePercent) %) $($this.Status)"
             }
 
             switch ($status) {
-                'Critical' { $issues.Add(('{0} only {1} free ({2} %), critical below {3} %' -f $volume.Drive, $volume.Free, $freePercent, $CriticalPercent)) }
-                'Warning' { $issues.Add(('{0} {1} free ({2} %), warning below {3} %' -f $volume.Drive, $volume.Free, $freePercent, $WarningPercent)) }
+                'Critical' { $issues.Add("$($volume.Drive) only $($volume.Free) free ($freePercent %), critical below $CriticalPercent %") }
+                'Warning' { $issues.Add("$($volume.Drive) $($volume.Free) free ($freePercent %), warning below $WarningPercent %") }
                 'Unknown' { $issues.Add(('{0} size not reported, free space unknown' -f $volume.Drive)) }
             }
             $volume
