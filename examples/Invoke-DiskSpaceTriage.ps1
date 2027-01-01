@@ -59,7 +59,9 @@ foreach ($issue in $before.Issues) {
     Write-Warning -Message $issue
 }
 
-$failing = @($before.PhysicalDisks | Where-Object { $_.HealthStatus -in 'Warning', 'Unhealthy' })
+# Status, not HealthStatus: a drive can call itself Healthy while its counters
+# show uncorrected errors, and Get-DiskHealth then raises Status to Warning
+$failing = @($before.PhysicalDisks | Where-Object { $_.Status -in 'Warning', 'Critical' })
 if ($failing.Count -gt 0) {
     Write-Warning -Message ('{0} physical disk(s) report a health problem: back up the data and escalate as hardware. No cleanup is done.' -f $failing.Count)
     return
