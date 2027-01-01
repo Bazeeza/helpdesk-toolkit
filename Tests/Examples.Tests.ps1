@@ -101,6 +101,13 @@ Describe 'Export-SoftwareInventory.ps1' {
         $target | Should -Not -Exist
     }
 
+    It 'warns and writes no file when no program matches' {
+        $target = Join-Path -Path $TestDrive -ChildPath 'nothing.csv'
+        $warnings = & (Join-Path -Path $examples -ChildPath 'Export-SoftwareInventory.ps1') -Path $target -Name 'No-Such-Program-Example-*' 3>&1
+        "$warnings" | Should -BeLike "No installed program matches 'No-Such-Program-Example-*"
+        $target | Should -Not -Exist
+    }
+
     It 'does not replace an existing file without -Force' {
         $target = Join-Path -Path $TestDrive -ChildPath 'existing.csv'
         Set-Content -Path $target -Value 'keep'
