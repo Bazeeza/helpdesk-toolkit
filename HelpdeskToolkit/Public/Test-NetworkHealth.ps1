@@ -28,6 +28,10 @@ function Test-NetworkHealth {
         test succeeds through the same path, because many gateways and
         firewalls drop ping on purpose.
 
+        When the name is resolved, each DNS server of the adapter is also
+        asked directly. A silent server makes the DNS step a Warning and adds
+        several seconds to the test.
+
         The command only reads and tests: it does not renew the DHCP lease,
         flush the DNS cache or change any setting. It needs no administrator
         rights. The adapter is the one used by the default route, unless
@@ -336,6 +340,18 @@ function Test-NetworkHealth {
                 $resolved = @($records | ForEach-Object { $_.IPAddress } | Select-Object -First 3)
                 $steps.DNS.Status = 'Pass'
                 $steps.DNS.Detail = "$DnsName resolved to $($resolved -join ', ')."
+
+                # A resolved name proves one path, not that each server answers
+                $silentServers = @($dnsServers | Where-Object { -not (Test-DnsServer -Server $_ -Name $DnsName) })
+                if ($silentServers.Count -gt 0) {
+                    $steps.DNS.Status = 'Warning'
+                    if ($silentServers.Count -eq $dnsServers.Count) {
+                        $steps.DNS.Detail += " But no DNS server of the adapter answers ($($silentServers -join ', ')): the name came from the cache, another adapter or the VPN."
+                    }
+                    else {
+                        $steps.DNS.Detail += " But $($silentServers -join ', ') does not answer: new names can be slow to open."
+                    }
+                }
             }
             catch {
                 $steps.DNS.Status = 'Fail'

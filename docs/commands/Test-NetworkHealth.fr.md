@@ -73,7 +73,7 @@ flowchart TD
 |---|---|
 | `Pass` | La couche fonctionne. |
 | `Fail` | La couche ne fonctionne pas. Le premier `Fail` donne `FailedStep` et `Diagnosis`. |
-| `Warning` | Un ping n'est pas revenu, mais un test de niveau supérieur a prouvé que le trafic passe : la passerelle ou un pare-feu bloque le ping volontairement. Pas compté comme un échec. |
+| `Warning` | Un ping n'est pas revenu, mais un test de niveau supérieur a prouvé que le trafic passe : la passerelle ou un pare-feu bloque le ping volontairement. À l'étape 5, le nom a été résolu, mais au moins un serveur DNS de la carte ne répond pas ; `Detail` le nomme. Pas compté comme un échec. |
 | `Skipped` | Une couche inférieure rend le test inutile : pas de lien, pas d'adresse valide, ou un nom impossible à résoudre alors que le DNS échoue. L'étape 3 est aussi ignorée quand la route par défaut n'a pas de prochain saut (`0.0.0.0`), comme avec certaines connexions VPN : il n'y a aucune passerelle à pinguer, et ce n'est pas une panne. |
 
 Contrairement au schéma de décision ci-dessus, les étapes 3 à 6 s'exécutent toutes dès que l'ordinateur a une adresse valide. Une passerelle qui ignore le ping est courante : s'arrêter à l'étape 3 cacherait une connexion Internet fonctionnelle. La commande exécute tous les tests, puis transforme le ping échoué en `Warning` quand l'étape 4 ou l'étape 6 a réussi.
@@ -154,6 +154,7 @@ Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de f
 | Classe .NET `Ping` au lieu de `Test-Connection` | `Test-Connection` a changé ses paramètres et sa sortie dans PowerShell 7. La classe .NET donne le même résultat en 5.1 et en 7, avec un délai d'expiration par réponse. |
 | Connexion TCP avec délai d'expiration au lieu de `Test-NetConnection -Port` | `Test-NetConnection` pingue aussi l'hôte et peut attendre environ 20 secondes avant de signaler un port filtré. La commande répond en environ une seconde par test. |
 | `Resolve-DnsName -DnsOnly` | Seul le protocole DNS est utilisé, pas LLMNR ni NetBIOS : un nom résolu « par hasard » sur le réseau local ne cache donc pas une panne DNS. |
+| Chaque serveur DNS est interrogé directement une fois le nom résolu | Un nom résolu peut cacher un premier serveur mort : tout fonctionne, mais chaque nouveau nom s'ouvre lentement. La fonction d'aide privée `Test-DnsServer` compte toute réponse DNS comme une réponse, même « le nom n'existe pas ». Un serveur muet ajoute plusieurs secondes au test, car `Resolve-DnsName` attend avant d'abandonner ; les serveurs qui répondent n'ajoutent presque rien. |
 | Les échecs de ping deviennent un `Warning` quand le trafic passe | Beaucoup de passerelles et de pare-feu bloquent l'ICMP volontairement. Le test TCP prouve le chemin. |
 | Ordinateur local seulement | La question est « **cet** ordinateur peut-il joindre le réseau ? ». Depuis un autre ordinateur, le test mesurerait le réseau du technicien. Sur un ordinateur distant, exécutez-la par `Invoke-Command` après avoir copié le module. |
 | Aucune réparation | La commande ne renouvelle pas le bail, ne vide pas le cache DNS et ne réinitialise pas la pile : ces actions viennent après le diagnostic (voir le runbook, section *Réparation rapide*). |
@@ -163,7 +164,7 @@ Ports utiles pour `-Port` : `443` HTTPS · `80` HTTP · `445` SMB (partages de f
 
 ## Tests
 
-[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, un nom qui n'existe pas, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
+[`Tests/Public/Test-NetworkHealth.Tests.ps1`](../../Tests/Public/Test-NetworkHealth.Tests.ps1) simule les commandes réseau avec un poste fictif : réseau sain, meilleure route par défaut, carte nommée, carte débranchée ou désactivée, aucune carte, APIPA, aucune adresse, passerelle ou Internet qui ignore le ping, panne DNS, un nom qui n'existe pas, un ou tous les serveurs DNS muets, aucun serveur DNS, port fermé, et les paramètres passés à chaque test. Les fonctions d'aide privées `Test-IcmpEcho` et `Test-TcpPort` sont testées uniquement sur l'adresse de bouclage.
 
 ---
 
