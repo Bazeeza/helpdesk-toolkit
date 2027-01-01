@@ -8,10 +8,35 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) et les n
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-01
+
+Des résultats qui disent seulement ce qui a vraiment été testé. Aucune nouvelle commande, rien de retiré ni de renommé ; deux statuts peuvent changer pour le même ordinateur : `Get-CrashHistory` peut répondre `Unknown` là où elle disait `Stable`, et des étapes de `Test-NetworkHealth` peuvent être un `Warning` là où elles étaient un `Pass`.
+
 ### Ajouté
 
+- `Get-CrashHistory` : propriété `PeriodCovered`. Quand un journal est vide ou commence après le premier jour de la période, une ligne de `Reasons` le dit, et le statut est `Unknown` au lieu de `Stable`.
+- `Get-CrashHistory` : un redémarrage après un bouton d'alimentation maintenu enfoncé est distingué d'une perte de courant.
+- `Test-NetworkHealth` : chaque serveur DNS de la carte est interrogé directement une fois le nom résolu. Un serveur muet fait de l'étape 5 un `Warning` qui le nomme, et ajoute plusieurs secondes au test.
+- Fonctions internes `Get-EventLogStart` (date du plus ancien événement d'un journal), `Test-DnsServer` (ce serveur répond-il ?) et `Test-PathWithoutLink` (y a-t-il une jonction entre un fichier et son dossier racine ?).
 - Documentation : liens *Précédent · Sommaire · Suivant* à la fin des huit pages de référence des commandes, de la page d'architecture et de la page des exemples, dans les deux langues, pour lire la référence dans l'ordre du tableau du README.
 - CI : workflow de données personnelles (`personal-data.yml`) qui échoue sur une adresse courriel autre que le contact public et les domaines d'exemple, sur une adresse de VPN maillé, ou sur un motif privé du secret facultatif `PRIVATE_PATTERNS`, dans n'importe quel fichier suivi.
+
+### Modifié
+
+- `Test-NetworkHealth` : sans échec, `Diagnosis` nomme les étapes en avertissement au lieu de dire que toutes les couches ont répondu. Le rapport HTML et `examples/Get-TicketSummary.ps1` utilisent la même formulation.
+- Le rapport d'exemple et ses captures d'écran montrent la nouvelle formulation.
+
+### Corrigé
+
+- `Clear-TempFiles` : chaque fichier est vérifié de nouveau juste avant sa suppression. Un fichier modifié depuis le parcours, ou un dossier remplacé par une jonction pendant que la confirmation était à l'écran, est ignoré.
+- `Clear-TempFiles` : un vieux sous-dossier vide dont le contenu a changé récemment est conservé.
+- `Test-NetworkHealth` : une route par défaut sans prochain saut, comme avec certaines connexions VPN, n'est plus une panne de passerelle.
+- `Test-NetworkHealth` : un nom qui n'existe pas est signalé comme un problème de nom, pas comme une panne du serveur DNS.
+- `Test-NetworkHealth -InterfaceAlias` : les étapes Internet et port ne sont plus un `Pass` quand Windows envoie le trafic par une autre carte.
+- `Get-SystemReport` : un texte de remplissage comme `To be filled by O.E.M.` n'est plus retourné comme numéro de série.
+- `Get-SystemReport` et `Get-DiskHealth` : les pourcentages gardent un point sur un poste en français, et un volume sans taille indique `size not reported` au lieu de `0 B`.
+- `examples/Invoke-DiskSpaceTriage.ps1` refuse le nettoyage quand les compteurs d'un disque montrent des erreurs ; `examples/Export-SoftwareInventory.ps1` avertit au lieu d'écrire un fichier vide quand aucun programme ne correspond.
+- Documentation : la liste des logiciels ne contient pas les applications du Microsoft Store affichées dans *Applications installées*.
 
 ## [1.1.0] - 2026-12-16
 

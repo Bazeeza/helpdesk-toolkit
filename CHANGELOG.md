@@ -8,10 +8,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-01
+
+Results that say only what was really tested. No new command and nothing removed or renamed; two statuses can change for the same computer: `Get-CrashHistory` can answer `Unknown` where it said `Stable`, and steps of `Test-NetworkHealth` can be a `Warning` where they were a `Pass`.
+
 ### Added
 
+- `Get-CrashHistory`: property `PeriodCovered`. When a log is empty or starts after the first day of the period, a line of `Reasons` says so, and the status is `Unknown` instead of `Stable`.
+- `Get-CrashHistory`: a restart after the power button was held down is told apart from a power loss.
+- `Test-NetworkHealth`: each DNS server of the adapter is asked directly once the name is resolved. A silent server makes step 5 a `Warning` that names it, and adds several seconds to the test.
+- Private helpers `Get-EventLogStart` (date of the oldest event of a log), `Test-DnsServer` (does this server answer?) and `Test-PathWithoutLink` (is there a junction between a file and its root folder?).
 - Documentation: *Previous · Contents · Next* links at the end of the eight command reference pages, the architecture page and the examples page, in both languages, so the reference can be read in the order of the README table.
 - CI: personal data workflow (`personal-data.yml`) that fails on an e-mail address outside the public contact and the example domains, on a mesh VPN address, or on a private pattern from the optional `PRIVATE_PATTERNS` secret, in any tracked file.
+
+### Changed
+
+- `Test-NetworkHealth`: without a failure, `Diagnosis` names the steps with a warning instead of saying that every layer answered. The HTML report and `examples/Get-TicketSummary.ps1` use the same wording.
+- The sample report and its screenshots show the new wording.
+
+### Fixed
+
+- `Clear-TempFiles`: each file is checked again just before its removal. A file written since the scan, or a folder replaced by a junction while the confirmation was on the screen, is skipped.
+- `Clear-TempFiles`: an old empty subfolder whose content changed recently is kept.
+- `Test-NetworkHealth`: a default route without a next hop, as with some VPN connections, is no longer a gateway fault.
+- `Test-NetworkHealth`: a name that does not exist is reported as a name problem, not as a fault of the DNS server.
+- `Test-NetworkHealth -InterfaceAlias`: the Internet and port steps are no longer a `Pass` when Windows sends the traffic through another adapter.
+- `Get-SystemReport`: a filler text such as `To be filled by O.E.M.` is no longer returned as a serial number.
+- `Get-SystemReport` and `Get-DiskHealth`: percentages keep a dot on a French workstation, and a volume without a size says `size not reported` instead of `0 B`.
+- `examples/Invoke-DiskSpaceTriage.ps1` refuses the cleanup when the counters of a drive show errors; `examples/Export-SoftwareInventory.ps1` warns instead of writing an empty file when no program matches.
+- Documentation: the software list does not contain the Microsoft Store apps shown in *Installed apps*.
 
 ## [1.1.0] - 2026-12-16
 

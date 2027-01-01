@@ -18,7 +18,7 @@
   <br>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"/></a>
   <a href="https://github.com/Bazeeza/helpdesk-toolkit/actions/workflows/markdown.yml"><img src="https://img.shields.io/github/actions/workflow/status/Bazeeza/helpdesk-toolkit/markdown.yml?branch=main&style=flat-square&label=Markdown" alt="Markdown CI status"/></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.0-ffb454?style=flat-square" alt="Version 1.1.0"/></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.2.0-ffb454?style=flat-square" alt="Version 1.2.0"/></a>
 </p>
 
 | Item | Details |
@@ -27,7 +27,7 @@
 | Technologies | Windows PowerShell 5.1 and PowerShell 7, CIM, Windows registry, Windows event logs, Pester 5, PSScriptAnalyzer, markdownlint, lychee, GitHub Actions |
 | Level | Intermediate |
 | Contents | A PowerShell module with eight commands and their shell help, one reference page per command, example scripts for common tickets, Pester tests and screenshots built from fictitious data |
-| Status | Stable: version 1.1.0 released on 2026-12-16 (1.0.0 on 2026-11-09), every change in the [changelog](CHANGELOG.md) |
+| Status | Stable: version 1.2.0 released on 2027-01-01 (1.1.0 on 2026-12-16, 1.0.0 on 2026-11-09), every change in the [changelog](CHANGELOG.md) |
 | Start here | [Quick start](#quick-start), then the [commands table](#commands) |
 
 > [!NOTE]
