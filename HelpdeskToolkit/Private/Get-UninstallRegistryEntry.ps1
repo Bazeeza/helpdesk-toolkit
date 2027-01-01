@@ -6,7 +6,8 @@ function Get-UninstallRegistryEntry {
     .DESCRIPTION
         Private helper used by Get-InstalledSoftware. Each installed program
         registers one subkey under ...\CurrentVersion\Uninstall, the list that
-        "Installed apps" and "Programs and Features" display. The helper
+        "Programs and Features" displays (Microsoft Store apps are not in
+        it). The helper
         returns one object per subkey with the name of the subkey and the
         values the module uses. Missing values are empty.
 

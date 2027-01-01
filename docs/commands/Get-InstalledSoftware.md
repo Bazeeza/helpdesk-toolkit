@@ -3,7 +3,7 @@
 [![Français](https://img.shields.io/badge/Langue-Français-3fe0a0?style=for-the-badge)](Get-InstalledSoftware.fr.md)
 [![English](https://img.shields.io/badge/Language-English-2b9dff?style=for-the-badge)](Get-InstalledSoftware.md)
 
-Lists the programs installed on the local computer: name, version, publisher, install date, scope and architecture. The list is the one shown by *Installed apps* in Settings and *Programs and Features* in the Control Panel, read from the uninstall keys of the registry. Read-only, no administrator rights needed, and **never** through the `Win32_Product` class.
+Lists the programs installed on the local computer: name, version, publisher, install date, scope and architecture. The list is the one shown by *Programs and Features* in the Control Panel, read from the uninstall keys of the registry. Read-only, no administrator rights needed, and **never** through the `Win32_Product` class.
 
 It answers the software questions of a ticket: *is the application installed? which version? since when? what was installed just before the problem started?*
 
@@ -63,6 +63,9 @@ flowchart LR
 
 On 32-bit Windows there is no `WOW6432Node` key: the single `HKLM` list is reported as `32-bit`.
 
+> [!IMPORTANT]
+> **Microsoft Store apps are not in this list.** They are app packages, not programs with an uninstall key, so *Installed apps* in Settings can show an application that this command does not return. Before writing "not installed" in the ticket, also look for the package in the profile of the user: `Get-AppxPackage -Name '*Teams*' | Select-Object Name, Version`. Run it in the session of the user: by default, [`Get-AppxPackage`](https://learn.microsoft.com/en-us/powershell/module/appx/get-appxpackage) lists the packages of the current profile.
+
 ### What is hidden by default
 
 Like *Programs and Features*, the command skips:
@@ -80,7 +83,7 @@ Type name: `HelpdeskToolkit.InstalledSoftware`. One object per program, sorted b
 | Property | Type | Meaning |
 |---|---|---|
 | `ComputerName` | String | Local computer name |
-| `Name` | String | `DisplayName`, the name shown in *Installed apps* |
+| `Name` | String | `DisplayName`, the name shown in *Programs and Features* |
 | `Version` | String | `DisplayVersion`, as written by the installer (not always a valid version number) |
 | `Publisher` | String | `Publisher` |
 | `InstallDate` | DateTime | `InstallDate` converted from `yyyyMMdd` (or another common format); empty when missing or unreadable |

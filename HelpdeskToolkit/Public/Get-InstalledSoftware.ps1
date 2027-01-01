@@ -6,9 +6,10 @@ function Get-InstalledSoftware {
 
     .DESCRIPTION
         Get-InstalledSoftware answers "is it installed, which version, since
-        when?" with the same list as "Installed apps" in Settings and
-        "Programs and Features" in the Control Panel. It reads the uninstall
-        keys of the registry:
+        when?" with the same list as "Programs and Features" in the Control
+        Panel. "Installed apps" in Settings also shows the Microsoft Store
+        apps, which write no uninstall key: list them with Get-AppxPackage.
+        The command reads the uninstall keys of the registry:
 
           HKLM  SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall               64-bit programs, every user
           HKLM  SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall   32-bit programs, every user
