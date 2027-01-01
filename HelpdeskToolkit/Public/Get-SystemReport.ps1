@@ -145,8 +145,13 @@ function Get-SystemReport {
                     }
                     # Readable in the list view of the report: "C: 120.5 GB free of 476.33 GB (25.3 %)"
                     $disk | Add-Member -MemberType ScriptMethod -Name 'ToString' -Force -Value {
-                        # Double quotes, not -f: the percentage keeps a dot on a French workstation
-                        "$($this.Drive) $($this.Free) free of $($this.Size) ($($this.FreePercent) %)"
+                        if ($null -eq $this.FreePercent) {
+                            "$($this.Drive) size not reported"
+                        }
+                        else {
+                            # Double quotes, not -f: the percentage keeps a dot on a French workstation
+                            "$($this.Drive) $($this.Free) free of $($this.Size) ($($this.FreePercent) %)"
+                        }
                     }
                     $disk
                 }

@@ -187,6 +187,13 @@ Describe 'Get-SystemReport' {
             @((Get-SystemReport).Disks) | Should -HaveCount 0
         }
 
+        It 'says that the size is not reported instead of showing a full disk of 0 B' {
+            $script:fake.Disks = @([pscustomobject]@{ DeviceID = 'E:'; VolumeName = $null; FileSystem = $null; Size = $null; FreeSpace = $null })
+            $disk = @((Get-SystemReport).Disks)[0]
+            $disk.FreePercent | Should -BeNullOrEmpty
+            $disk.ToString() | Should -Be 'E: size not reported'
+        }
+
         It 'never returns a negative uptime' {
             $script:fake.OS.LastBootUpTime = [datetime]'2026-11-04T10:31:00'
             (Get-SystemReport).Uptime | Should -Be ([timespan]::Zero)

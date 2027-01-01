@@ -140,9 +140,14 @@ function Get-DiskHealth {
                 Status      = $status
             }
             $volume | Add-Member -MemberType ScriptMethod -Name 'ToString' -Force -Value {
-                # Text in double quotes is invariant; the -f operator would write
-                # "8,6 %" on a French workstation, next to a size with a dot
-                "$($this.Drive) $($this.Free) free ($($this.FreePercent) %) $($this.Status)"
+                if ($null -eq $this.FreePercent) {
+                    "$($this.Drive) size not reported $($this.Status)"
+                }
+                else {
+                    # Text in double quotes is invariant; the -f operator would write
+                    # "8,6 %" on a French workstation, next to a size with a dot
+                    "$($this.Drive) $($this.Free) free ($($this.FreePercent) %) $($this.Status)"
+                }
             }
 
             switch ($status) {

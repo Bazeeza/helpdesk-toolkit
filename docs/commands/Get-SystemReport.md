@@ -76,7 +76,7 @@ Type name: `HelpdeskToolkit.SystemReport`.
 | `UptimeText` | String | Same value as text, for example `12d 4h 7m` |
 | `CollectedAt` | DateTime | Time of the query, read on the queried computer |
 
-Each disk has `Drive`, `Label`, `FileSystem`, `Size`, `Free`, `FreePercent`, `SizeBytes` and `FreeBytes`. In the list view a disk is displayed as one line: `C: 100 GB free of 465.76 GB (21.5 %)`.
+Each disk has `Drive`, `Label`, `FileSystem`, `Size`, `Free`, `FreePercent`, `SizeBytes` and `FreeBytes`. In the list view a disk is displayed as one line: `C: 100 GB free of 465.76 GB (21.5 %)`. When Windows gives no size for a volume, `FreePercent` is empty and the line says `E: size not reported`, so the volume does not look full.
 
 ### Default view
 

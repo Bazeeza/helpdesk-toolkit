@@ -153,6 +153,7 @@ Describe 'Get-DiskHealth' {
             $result = Get-DiskHealth
             $result.Volumes[0].Status | Should -Be 'Unknown'
             $result.Volumes[0].FreePercent | Should -BeNullOrEmpty
+            $result.Volumes[0].ToString() | Should -Be 'C: size not reported Unknown'
             $result.Status | Should -Be 'Unknown'
         }
     }
