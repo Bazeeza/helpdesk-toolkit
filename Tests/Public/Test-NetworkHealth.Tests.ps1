@@ -355,6 +355,14 @@ Describe 'Test-NetworkHealth' {
             $result.Healthy | Should -BeTrue
         }
 
+        It 'names the steps with a warning in the diagnosis instead of saying that every layer answered' {
+            $script:net.Ping = @('1.1.1.1')
+            $script:net.DnsSilent = @('192.0.2.54')
+            $result = Test-NetworkHealth
+            $result.Healthy | Should -BeTrue
+            $result.Diagnosis | Should -BeLike 'No step failed*warnings first: Gateway, DNS.*application*'
+        }
+
         It 'says that the name came from elsewhere when no DNS server of the adapter answers' {
             $script:net.DnsSilent = $script:net.DnsServers
             $result = Test-NetworkHealth

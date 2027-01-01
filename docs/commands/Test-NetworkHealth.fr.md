@@ -101,7 +101,7 @@ Nom du type : `HelpdeskToolkit.NetworkHealth`.
 | `DnsServers` | String[] | Serveurs DNS IPv4 configurés sur la carte |
 | `Healthy` | Boolean | `True` quand aucune étape n'a échoué (avertissements permis) |
 | `FailedStep` | String | Nom de la première étape qui a échoué, vide quand tout va bien |
-| `Diagnosis` | String | Ce que signifie l'échec et quoi faire ensuite |
+| `Diagnosis` | String | Ce que signifie l'échec et quoi faire ensuite ; sans échec, les étapes en avertissement à lire d'abord |
 | `Checks` | Object[] | Six objets `HelpdeskToolkit.NetworkHealth.Check` : `Step`, `Name`, `Status`, `Detail`, `Diagnosis` |
 | `CollectedAt` | DateTime | Heure du test |
 

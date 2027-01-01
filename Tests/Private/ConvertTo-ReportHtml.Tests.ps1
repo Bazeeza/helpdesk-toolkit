@@ -240,6 +240,8 @@ Describe 'ConvertTo-ReportHtml' {
                 ConvertTo-ReportHtml -ComputerName 'PC-EXAMPLE01' -Section 'Network' -NetworkHealth $Network
             }
             $html | Should -Match '<h2 id="network-title">Network <span class="badge badge-warn">Warning</span></h2>'
+            $html | Should -Match '<div class="card-value">No step failed, read the warnings</div>'
+            $html | Should -Not -Match 'Every step answered'
         }
 
         It 'lists every disk issue, encoded' {

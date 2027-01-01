@@ -445,6 +445,10 @@ function Test-NetworkHealth {
     $firstFailure = $checks | Where-Object { $_.Status -eq 'Fail' } | Select-Object -First 1
     $diagnosis = 'Every layer answered: the remaining problem is the application (browser, proxy setting, certificate or account).'
     $failedStep = $null
+    $warnings = @($checks | Where-Object { $_.Status -eq 'Warning' } | ForEach-Object { $_.Name })
+    if ($warnings.Count -gt 0) {
+        $diagnosis = "No step failed, but read the detail of the warnings first: $($warnings -join ', '). Then look at the application (browser, proxy setting, certificate or account)."
+    }
     if ($firstFailure) {
         $failedStep = $firstFailure.Name
         $diagnosis = $firstFailure.Diagnosis

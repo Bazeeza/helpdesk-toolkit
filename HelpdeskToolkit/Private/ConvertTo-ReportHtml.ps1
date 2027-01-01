@@ -253,6 +253,9 @@ function ConvertTo-ReportHtml {
                 if ($failedStep) {
                     $value = "Stops at: $failedStep"
                 }
+                elseif ($status -eq 'Warning') {
+                    $value = 'No step failed, read the warnings'
+                }
                 $detail = Get-Field $data 'InterfaceAlias'
                 if (Get-Field $data 'LinkSpeed') {
                     $detail = '{0} at {1}' -f $detail, (Get-Field $data 'LinkSpeed')

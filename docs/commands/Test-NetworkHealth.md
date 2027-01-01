@@ -101,7 +101,7 @@ Type name: `HelpdeskToolkit.NetworkHealth`.
 | `DnsServers` | String[] | IPv4 DNS servers configured on the adapter |
 | `Healthy` | Boolean | `True` when no step failed (warnings allowed) |
 | `FailedStep` | String | Name of the first step that failed, empty when healthy |
-| `Diagnosis` | String | What the failure means and what to do next |
+| `Diagnosis` | String | What the failure means and what to do next; without a failure, the steps with a warning to read first |
 | `Checks` | Object[] | Six `HelpdeskToolkit.NetworkHealth.Check` objects: `Step`, `Name`, `Status`, `Detail`, `Diagnosis` |
 | `CollectedAt` | DateTime | Time of the test |
 
