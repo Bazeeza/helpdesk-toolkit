@@ -57,8 +57,8 @@ Describe 'New-SampleReport.ps1' {
         $html | Should -BeLike '<!DOCTYPE html>*'
     }
 
-    It 'contains the four sections' {
-        foreach ($id in 'system', 'network', 'disk', 'software') {
+    It 'contains the six sections' {
+        foreach ($id in 'system', 'network', 'disk', 'restart', 'crashes', 'software') {
             $html | Should -Match ('<section id="{0}"' -f $id)
         }
     }
