@@ -133,7 +133,7 @@ Get-CrashHistory -Days 30 | Select-Object -ExpandProperty Reasons
 Get-CrashHistory | Select-Object -ExpandProperty TopApplications
 ```
 
-`Unstable` means that Windows restarted without a clean shutdown: a non-zero stop code was a blue screen, a zero code points to a power loss, a forced power off or a freeze. `ApplicationIssues` means that only programs crashed or stopped responding. The command reads the System and Application logs without administrator rights, keeps only program names and versions, and never clears a log. Events, statuses and next steps: [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
+`Unstable` means that Windows restarted without a clean shutdown: a non-zero stop code was a blue screen, a zero code points to a power loss, a forced power off or a freeze. `ApplicationIssues` means that only programs crashed or stopped responding. `Unknown` means that a log could not be read or does not go back far enough to say that nothing happened. The command reads the System and Application logs without administrator rights, keeps only program names and versions, and never clears a log. Events, statuses and next steps: [docs/commands/Get-CrashHistory.md](docs/commands/Get-CrashHistory.md).
 
 ### "I have no Internet": Test-NetworkHealth
 
@@ -148,7 +148,7 @@ Test-NetworkHealth | Select-Object -ExpandProperty Checks
 Test-NetworkHealth -TargetHost 'print01.corp.example.com' -Port 9100
 ```
 
-The result names the first layer that failed (`FailedStep`) and what it means (`Diagnosis`), for example *DHCP problem* for an address in `169.254.x.x`. A gateway that ignores ping is reported as a `Warning` when traffic still goes through. Steps, statuses and design choices: [docs/commands/Test-NetworkHealth.md](docs/commands/Test-NetworkHealth.md).
+The result names the first layer that failed (`FailedStep`) and what it means (`Diagnosis`), for example *DHCP problem* for an address in `169.254.x.x`. A gateway that ignores ping is reported as a `Warning` when traffic still goes through, and so is a DNS server that stays silent while another one answers. Steps, statuses and design choices: [docs/commands/Test-NetworkHealth.md](docs/commands/Test-NetworkHealth.md).
 
 ### "Is it installed, which version?": Get-InstalledSoftware
 
