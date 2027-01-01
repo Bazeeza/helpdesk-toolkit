@@ -59,6 +59,8 @@ flowchart TB
 
 > [!TIP]
 > **Stop code 0 on every event 41?** Microsoft explains that a zero bug check code can point to a power supply problem, while a non-zero code is the stop error written before the restart ([Microsoft Learn, Advanced troubleshooting for Event ID 41](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart)). Ask whether the computer was unplugged, or the power button held down.
+>
+> The same page says that an event 41 logged after someone pressed and held the power button has a non-zero `PowerButtonTimestamp`. The command reads it: the detail of the event becomes `Restarted after the power button was held down`, and `Reasons` counts these restarts. Then ask **why** the user forced the restart: the real problem is often a freeze.
 
 ## Output
 

@@ -13,7 +13,9 @@ function Get-CrashHistory {
                               event 41: Windows restarted without a clean
                               shutdown. A non-zero BugcheckCode means a stop
                               error (blue screen); zero means a power loss, a
-                              forced power off or a freeze.
+                              forced power off or a freeze. A non-zero
+                              PowerButtonTimestamp means that someone held
+                              the power button down.
           UnexpectedShutdown  System log, EventLog, event 6008: the previous
                               shutdown was unexpected.
           ApplicationCrash    Application log, Application Error, event 1000:
@@ -116,6 +118,7 @@ function Get-CrashHistory {
     $checks = [System.Collections.Generic.List[object]]::new()
     $events = [System.Collections.Generic.List[object]]::new()
     $counts = @{}
+    $powerButtonCount = 0
 
     foreach ($source in $sources) {
         $status = 'Clear'
@@ -135,10 +138,16 @@ function Get-CrashHistory {
                 $stopCode = $null
                 switch ($source.Name) {
                     'UnexpectedRestart' {
+                        # BugcheckCode is the first value of event 41, PowerButtonTimestamp the seventh
                         $bugcheck = & $readProperty $record 0
+                        $powerButton = & $readProperty $record 6
                         if ($bugcheck -and [uint64]$bugcheck -ne 0) {
                             $stopCode = '0x{0:X8}' -f [uint64]$bugcheck
                             $eventDetail = "Restarted after a stop error (blue screen), code $stopCode"
+                        }
+                        elseif ($powerButton -and [uint64]$powerButton -ne 0) {
+                            $powerButtonCount++
+                            $eventDetail = 'Restarted after the power button was held down'
                         }
                         else {
                             $eventDetail = 'Restarted without a clean shutdown: power loss, forced power off or freeze'
@@ -267,6 +276,9 @@ function Get-CrashHistory {
                     $line = '{0} unexpected restart(s) (Kernel-Power 41), last on {1}' -f $check.Count, $last
                     if ($stopCodes.Count -gt 0) {
                         $line += '; stop code(s): {0}' -f ($stopCodes -join ', ')
+                    }
+                    if ($powerButtonCount -gt 0) {
+                        $line += '; power button held down: {0}' -f $powerButtonCount
                     }
                     $line
                 }

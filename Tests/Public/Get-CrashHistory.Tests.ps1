@@ -107,6 +107,19 @@ Describe 'Get-CrashHistory' {
             $result.Reasons[0] | Should -BeLike '*; stop code(s): 0x0000009F'
         }
 
+        It 'tells a power button held down from a power loss' {
+            # Seventh value of event 41: PowerButtonTimestamp
+            $script:logs[41] = @(
+                New-TestEvent -Time '2026-01-14T09:12:00' -Values @(0, 0, 0, 0, 0, 0, [uint64]134128231200000000)
+                New-TestEvent -Time '2026-01-12T09:12:00' -Values @(0, 0, 0, 0, 0, 0, [uint64]0)
+            )
+            $result = Get-CrashHistory
+            $result.Status | Should -Be 'Unstable'
+            $result.Events[0].Detail | Should -Be 'Restarted after the power button was held down'
+            $result.Events[1].Detail | Should -BeLike 'Restarted without a clean shutdown*'
+            $result.Reasons | Should -Be '2 unexpected restart(s) (Kernel-Power 41), last on 2026-01-14 09:12; power button held down: 1'
+        }
+
         It 'counts event 41 and event 6008 separately, without adding them' {
             $script:logs[41] = @(New-TestEvent -Time '2026-01-14T09:12:00' -Values @(0))
             $script:logs[6008] = @(New-TestEvent -Time '2026-01-14T09:12:30' -Values @('9:05:00 AM', '1/14/2026'))

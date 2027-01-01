@@ -59,6 +59,8 @@ flowchart TB
 
 > [!TIP]
 > **Code d'arrêt 0 sur chaque événement 41 ?** Microsoft explique qu'un code de vérification de bogue nul peut indiquer un problème d'alimentation, alors qu'un code non nul est l'erreur d'arrêt écrite avant le redémarrage ([Microsoft Learn, dépannage avancé de l'événement 41](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart)). Demandez si l'ordinateur a été débranché, ou si le bouton d'alimentation a été maintenu enfoncé.
+>
+> La même page dit qu'un événement 41 écrit après un appui prolongé sur le bouton d'alimentation a une valeur `PowerButtonTimestamp` non nulle. La commande la lit : le détail de l'événement devient `Restarted after the power button was held down`, et `Reasons` compte ces redémarrages. Demandez ensuite **pourquoi** l'utilisateur a forcé le redémarrage : le vrai problème est souvent un gel.
 
 ## Sortie
 
